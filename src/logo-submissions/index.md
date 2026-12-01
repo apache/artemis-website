@@ -41,3 +41,4 @@ Apache Artemis is looking for a new logo! We welcome submissions from the commun
 - Justin Bertram — [PR #9](https://github.com/apache/artemis-website/pull/9) — [view logo](https://github.com/jbertram/artemis-website/blob/main/src/logo-submissions/jbertram/index.md)
 - Marcel Bil Submission 1 — [PR #10](https://github.com/apache/artemis-website/pull/10) — [view logo](https://github.com/marcelbil/artemis-website/blob/main/src/logo-submissions/marcel-bil/index.md)
 - Marcel Bil Submission 2 — [PR #11](https://github.com/apache/artemis-website/pull/11) — [view logo](https://github.com/marcelbil/artemis-website/blob/artemis-logo-bundle/src/logo-submissions/marcel-bil-2/index.md)
+- Vatsal Verma — [PR #12](https://github.com/apache/artemis-website/pull/12) — [view logo](https://github.com/Vatsal-Verma/artemis-website/blob/feat/vatsal-logo/src/logo-submissions/vatsal-verma/index.md)
