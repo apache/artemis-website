@@ -9,13 +9,11 @@ For broker downloads, see the main [download](./) page. This is the current sour
 
 It is important to [verify the integrity](#verify-the-integrity-of-downloads) of the files you download.
 
-#### ActiveMQ Artemis Native Layer 2.0.0  (July  18th, 2022)
+#### Apache Artemis Native 3.0.0  (Dec 16th, 2026)
 
-[Release Notes](release-notes-native-2.0.0)
+Source Distribution:|[artemis-native-3.0.0-source-release.zip](https://www.apache.org/dyn/closer.lua?filename=artemis/artemis-native/3.0.0/artemis-native-3.0.0-source-release.zip&action=download)|[SHA512](https://downloads.apache.org/artemis/artemis-native/3.0.0/artemis-native-3.0.0-source-release.zip.sha512)|[ASC Signature](https://downloads.apache.org/artemis/artemis-native/3.0.0/artemis-native-3.0.0-source-release.zip.asc)|
 
-Source Distribution:|[apache-artemis-native-2.0.0-source-release.zip](https://www.apache.org/dyn/closer.cgi?filename=activemq/activemq-artemis-native/2.0.0/activemq-artemis-native-2.0.0-source-release.zip&action=download)|[SHA512](https://downloads.apache.org/activemq/activemq-artemis-native/2.0.0/activemq-artemis-native-2.0.0-source-release.zip.sha512)|[ASC Signature](https://downloads.apache.org/activemq/activemq-artemis-native/2.0.0/activemq-artemis-native-2.0.0-source-release.zip.asc)|
-
-This is the native layer used by Artemis for storage. The main broker binary archive [downloads](./) already include a pre-compiled version of this component.
+Apache Artemis Native is a native library that enables the Artemis broker to perform high-performance, low-latency I/O operations through the Linux kernel's libaio (Asynchronous I/O) interface. The main broker binary archive [downloads](./) already include a pre-compiled version of this component.
 <br/>
 
 --------------------------------------

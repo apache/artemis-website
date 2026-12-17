@@ -11,6 +11,12 @@ type: artemis
 
 It is important to [verify the integrity]({{site.baseurl}}/components/artemis/download#verify-the-integrity-of-downloads) of the files you download.
 
+#### ActiveMQ Artemis Native Layer 2.0.0  (July  18th, 2022)
+
+[Release Notes](release-notes-native-2.0.0)
+
+Source Distribution:|[apache-artemis-native-2.0.0-source-release.zip](https://archive.apache.org/dist/activemq/activemq-artemis-native/2.0.0/activemq-artemis-native-2.0.0-source-release.zip)|[SHA512](https://archive.apache.org/dist/activemq/activemq-artemis-native/2.0.0/activemq-artemis-native-2.0.0-source-release.zip.sha512)|[ASC Signature](https://archive.apache.org/dist/activemq/activemq-artemis-native/2.0.0/activemq-artemis-native-2.0.0-source-release.zip.asc)|
+
 #### ActiveMQ Artemis Native Layer 1.0.2  (June  22nd, 2020)
 
 [Release Notes](release-notes-native-1.0.2)
