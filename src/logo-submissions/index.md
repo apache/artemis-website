@@ -24,21 +24,25 @@ Apache Artemis is looking for a new logo! We welcome submissions from the commun
 
 ---
 
-#### Current Logo
+#### Winning Logo — Marcel Bil (Submission 2)
 
-##### [Current Logo](current-logo/)
+The community voted and selected Marcel Bil's "Fan-in / Fan-out Stream Bundle" design as the new Apache Artemis logo.
 
-<div style="text-align: center; margin: 20px 0; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-  <img src="current-logo/artemis-current-logo-dark.png" alt="Current Apache Artemis Logo" style="max-width: 300px;"/>
+<div style="text-align: center; margin: 20px 0; padding: 30px; background: #f8f9fa; border-radius: 8px;">
+  <img src="../assets/img/artemis_logo_light.svg" alt="New Apache Artemis Logo by Marcel Bil" style="max-width: 400px;"/>
 </div>
+
+[View full submission details](marcel-bil-2/)
 
 ---
 
-#### Submissions
+#### All Submissions
+
+Thank you to everyone who submitted a logo design!
 
 - Anton Roskvist — [PR #7](https://github.com/apache/artemis-website/pull/7) — [view logo](https://github.com/AntonRoskvist/artemis-website/blob/logo_submission_anton-roskvist/src/logo-submissions/anton-roskvist/index.md)
 - Grzegorz Grzybek — [PR #8](https://github.com/apache/artemis-website/pull/8) — [view logo](https://github.com/grgrzybek/artemis-website/blob/ggrzegorz-grzybek-logo-draft/src/logo-submissions/grzegorz-grzybek/index.md)
 - Justin Bertram — [PR #9](https://github.com/apache/artemis-website/pull/9) — [view logo](https://github.com/jbertram/artemis-website/blob/main/src/logo-submissions/jbertram/index.md)
 - Marcel Bil Submission 1 — [PR #10](https://github.com/apache/artemis-website/pull/10) — [view logo](https://github.com/marcelbil/artemis-website/blob/main/src/logo-submissions/marcel-bil/index.md)
-- Marcel Bil Submission 2 — [PR #11](https://github.com/apache/artemis-website/pull/11) — [view logo](https://github.com/marcelbil/artemis-website/blob/artemis-logo-bundle/src/logo-submissions/marcel-bil-2/index.md)
+- **Marcel Bil Submission 2 (Winner)** — [PR #11](https://github.com/apache/artemis-website/pull/11) — [view logo](marcel-bil-2/)
 - Vatsal Verma — [PR #12](https://github.com/apache/artemis-website/pull/12) — [view logo](https://github.com/Vatsal-Verma/artemis-website/blob/feat/vatsal-logo/src/logo-submissions/vatsal-verma/index.md)
