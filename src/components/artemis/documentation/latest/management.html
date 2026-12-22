@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Management</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#the-management-api">1. The Management API</a>
 <ul class="sectlevel2">
@@ -44,34 +44,45 @@
 <li><a href="#other-resources-management">1.4. Other Resources Management</a></li>
 </ul>
 </li>
-<li><a href="#management-via-jmx">2. Management Via JMX</a>
+<li><a href="#management-configuration">2. Management Configuration</a>
 <ul class="sectlevel2">
-<li><a href="#configuring-jmx">2.1. Configuring JMX</a></li>
-<li><a href="#example">2.2. Example</a></li>
-<li><a href="#exposing-jmx-using-jolokia">2.3. Exposing JMX using Jolokia</a></li>
-<li><a href="#management-method-option-syntax">2.4. Management Method Option Syntax</a></li>
-<li><a href="#jmx-and-the-web-console">2.5. JMX and the Web Console</a></li>
+<li><a href="#mbean-naming">2.1. MBean Naming</a></li>
+<li><a href="#configuring-role-based-access-control-for-management">2.2. Configuring Role-Based Access-Control for Management</a></li>
 </ul>
 </li>
-<li><a href="#using-management-message-api">3. Using Management Message API</a>
+<li><a href="#management-via-the-web-console">3. Management via the Web Console</a></li>
+<li><a href="#management-via-http">4. Management via HTTP</a>
 <ul class="sectlevel2">
-<li><a href="#configuring-management">3.1. Configuring Management</a></li>
-<li><a href="#fine-grained-rbac-on-management-messages">3.2. Fine grained RBAC on management messages</a></li>
-<li><a href="#management-example">3.3. Management Example</a></li>
+<li><a href="#reading-an-attribute">4.1. Reading an Attribute</a></li>
+<li><a href="#executing-an-operation">4.2. Executing an Operation</a></li>
+<li><a href="#management-method-option-syntax">4.3. Management Method Option Syntax</a></li>
 </ul>
 </li>
-<li><a href="#management-notifications">4. Management Notifications</a>
+<li><a href="#management-via-messages">5. Management via Messages</a>
 <ul class="sectlevel2">
-<li><a href="#jmx-notifications">4.1. JMX Notifications</a></li>
-<li><a href="#notification-messages">4.2. Notification Messages</a></li>
-<li><a href="#example-2">4.3. Example</a></li>
-<li><a href="#notification-types-and-headers">4.4. Notification Types and Headers</a></li>
+<li><a href="#configuring-message-management">5.1. Configuring Message Management</a></li>
+<li><a href="#fine-grained-rbac-on-management-messages">5.2. Fine grained RBAC on management messages</a></li>
+<li><a href="#management-message-example">5.3. Management Message Example</a></li>
 </ul>
 </li>
-<li><a href="#message-counters">5. Message Counters</a>
+<li><a href="#management-via-jmx">6. Management via JMX</a>
 <ul class="sectlevel2">
-<li><a href="#configuring-message-counters">5.1. Configuring Message Counters</a></li>
-<li><a href="#example-3">5.2. Example</a></li>
+<li><a href="#local-jmx-access-with-jconsole">6.1. Local JMX Access with JConsole</a></li>
+<li><a href="#remote-jmx-access">6.2. Remote JMX Access</a></li>
+</ul>
+</li>
+<li><a href="#management-notifications">7. Management Notifications</a>
+<ul class="sectlevel2">
+<li><a href="#jmx-notifications">7.1. JMX Notifications</a></li>
+<li><a href="#notification-messages">7.2. Notification Messages</a></li>
+<li><a href="#example">7.3. Example</a></li>
+<li><a href="#notification-types-and-headers">7.4. Notification Types and Headers</a></li>
+</ul>
+</li>
+<li><a href="#message-counters">8. Message Counters</a>
+<ul class="sectlevel2">
+<li><a href="#configuring-message-counters">8.1. Configuring Message Counters</a></li>
+<li><a href="#example-2">8.2. Example</a></li>
 </ul>
 </li>
 </ul>
@@ -85,33 +96,27 @@
 Management <em>notifications</em> are also sent for various events.</p>
 </div>
 <div class="paragraph">
-<p>There are numerous ways to access the management API:</p>
+<p>Under the covers we use Java Management Extensions (JMX) to implement this API.
+There are numerous ways to access the management API:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Using JMX&#8201;&#8212;&#8201;<em>JMX</em> is the standard way to manage Java applications</p>
+<p>Web Console&#8201;&#8212;&#8201;a <a href="management-console.html#management-console">web application</a> which provides a graphical interface which leverages the management API.</p>
 </li>
 <li>
-<p>Using Jolokia&#8201;&#8212;&#8201;Jolokia exposes the JMX API of an application through an <em>HTTP interface</em></p>
+<p>HTTP&#8201;&#8212;&#8201;Jolokia exposes the JMX API of an application through an <em>HTTP interface</em></p>
 </li>
 <li>
-<p>Using the Core Client&#8201;&#8212;&#8201;management operations are sent to the broker using <em>Core Client messages</em></p>
+<p>Core Client&#8201;&#8212;&#8201;management operations are sent to the broker using <em>Core Client messages</em></p>
 </li>
 <li>
-<p>Using any JMS Client&#8201;&#8212;&#8201;management operations are sent to Apache Artemis server using <em>JMS Client messages</em></p>
-</li>
-<li>
-<p>Web Console&#8201;&#8212;&#8201;a web application which provides a graphical interface to the management API.</p>
+<p>Core JMS Client&#8201;&#8212;&#8201;management operations are sent to the broker using <em>Core JMS Client messages</em></p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Although there are four different ways to manage the broker, each API supports the same functionality.
-If it is possible to manage a resource using JMX it is also possible to achieve the same result using Core messages.</p>
-</div>
-<div class="paragraph">
-<p>Besides these four management interfaces, a <a href="management-console.html#management-console">Web Console</a> and a Command Line <em>management utility</em> are also available to administrators.</p>
+<p>There is also a limited set of <a href="using-cli.html#command-line-interface"><em>management utilities</em></a> which provides a command-line option for administrators.</p>
 </div>
 <div class="paragraph">
 <p>The choice depends on your requirements, your application settings, and your environment to decide which way suits you best.</p>
@@ -434,14 +439,22 @@ Cluster connections parameters can be retrieved using the <code>ClusterConnectio
 </div>
 </div>
 <div class="sect1">
-<h2 id="management-via-jmx"><a class="anchor" href="#management-via-jmx"></a><a class="link" href="#management-via-jmx">2. Management Via JMX</a></h2>
+<h2 id="management-configuration"><a class="anchor" href="#management-configuration"></a><a class="link" href="#management-configuration">2. Management Configuration</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The broker can be managed using <a href="http://www.oracle.com/technetwork/java/javase/tech/javamanagement-140525.html">JMX</a>.</p>
+<p>By default, JMX MBeans are enabled for broker management.
+It can be disabled by setting <code>jmx-management-enabled</code> to <code>false</code> in <code>broker.xml</code>:</p>
 </div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;jmx-management-enabled&gt;</span>false<span class="nt">&lt;/jmx-management-enabled&gt;</span></code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="mbean-naming"><a class="anchor" href="#mbean-naming"></a><a class="link" href="#mbean-naming">2.1. MBean Naming</a></h3>
 <div class="paragraph">
 <p>The management API is exposed using MBeans.
-By  default, these MBeans are registered with the domain  <code>org.apache.activemq.artemis</code>.
+By default, these MBeans are registered with the domain <code>org.apache.activemq.artemis</code>.
 For example, the <code>ObjectName</code> to manage the anycast queue <code>exampleQueue</code> on the address <code>exampleAddress</code> is:</p>
 </div>
 <div class="listingblock">
@@ -458,41 +471,35 @@ For example, the <code>ObjectName</code> to manage the anycast queue <code>examp
 </div>
 </div>
 <div class="paragraph">
-<p>The MBean&#8217;s <code>ObjectName</code> is built using the helper class <code>org.apache.activemq.artemis.api.core.management.ObjectNameBuilder</code>.
-Example usage of the <code>ObjectNameBuilder</code> to obtain <code>ActiveMQServerControl</code>'s name:</p>
+<p>This domain can be changed using <code>jmx-domain</code> in <code>broker.xml</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="java"><span class="n">brokerName</span> <span class="o">=</span> <span class="s">"0.0.0.0"</span><span class="o">;</span>  <span class="c1">// configured e.g. in broker.xml &lt;broker-name&gt; element</span>
-<span class="n">objectNameBuilder</span> <span class="o">=</span> <span class="nc">ObjectNameBuilder</span><span class="o">.</span><span class="na">create</span><span class="o">(</span><span class="nc">ArtemisResolver</span><span class="o">.</span><span class="na">DEFAULT_DOMAIN</span><span class="o">,</span> <span class="n">brokerName</span><span class="o">,</span> <span class="kc">true</span><span class="o">);</span>
-<span class="n">serverObjectName</span> <span class="o">=</span> <span class="n">objectNameBuilder</span><span class="o">.</span><span class="na">getActiveMQServerObjectName</span><span class="o">()</span></code></pre>
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;jmx-domain&gt;</span>com.abc.xyz<span class="nt">&lt;/jmx-domain&gt;</span></code></pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Managing a broker using JMX is identical to the management of any Java Applications using JMX.
-It can be done by reflection or by creating proxies of the MBeans.</p>
 </div>
 <div class="sect2">
-<h3 id="configuring-jmx"><a class="anchor" href="#configuring-jmx"></a><a class="link" href="#configuring-jmx">2.1. Configuring JMX</a></h3>
+<h3 id="configuring-role-based-access-control-for-management"><a class="anchor" href="#configuring-role-based-access-control-for-management"></a><a class="link" href="#configuring-role-based-access-control-for-management">2.2. Configuring Role-Based Access-Control for Management</a></h3>
 <div class="paragraph">
-<p>By default, JMX is enabled for broker management.
-It can be disabled by setting <code>jmx-management-enabled</code> to <code>false</code> in <code>broker.xml</code>:</p>
+<p>Artemis uses the Java Virtual Machine&#8217;s "Platform" MBeanServer by default.
+This is guarded using role based access-control (RBAC) that leverages the broker&#8217;s JAAS plugin support.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;jmx-management-enabled&gt;</span>false<span class="nt">&lt;/jmx-management-enabled&gt;</span></code></pre>
+<div class="paragraph">
+<p>The RBAC used to restrict access to MBeans and their operations can be configured in one of two ways:</p>
 </div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="#configuring-rbac-in-broker-xml"><code>security-settings</code> in <code>broker.xml</code></a></p>
+</li>
+<li>
+<p><a href="#configuring-rbac-in-management-xml"><code>authorisation</code> in <code>management.xml</code></a></p>
+</li>
+</ul>
 </div>
 <div class="sect3">
-<h4 id="role-based-authorisation-for-jmx"><a class="anchor" href="#role-based-authorisation-for-jmx"></a><a class="link" href="#role-based-authorisation-for-jmx">2.1.1. Role Based Authorisation for JMX</a></h4>
-<div class="paragraph">
-<p>Artemis uses the Java Virtual Machine&#8217;s <code>Platform MBeanServer</code> by default. This is guarded using role based authorisation that leverages the broker&#8217;s JAAS plugin support.</p>
-</div>
-<div class="paragraph">
-<p>The RBAC used to restrict access to Mbeans and their operations can be configured in <code>one</code> of two ways. Via security-settings in broker.xml, described in <a href="#jmx-authorization-in-broker-xml">JMX authorization in broker.xml</a>, or via the <code>authorization</code> element in the <code>management.xml</code> that is described below.</p>
-</div>
-<div class="sect4">
-<h5 id="jmx-authorisation-in-management-xml"><a class="anchor" href="#jmx-authorisation-in-management-xml"></a><a class="link" href="#jmx-authorisation-in-management-xml">JMX authorisation in management.xml</a></h5>
+<h4 id="configuring-rbac-in-management-xml"><a class="anchor" href="#configuring-rbac-in-management-xml"></a><a class="link" href="#configuring-rbac-in-management-xml">2.2.1. Configuring RBAC in management.xml</a></h4>
 <div class="paragraph">
 <p>There are 3 elements within the <code>authorisation</code> element, <code>allowlist</code>, <code>default-access</code> and <code>role-access</code>.
 Let&#8217;s discuss each in turn.</p>
@@ -625,14 +632,13 @@ The <code>*</code> access is the catch-all for everything other method that isn&
 This has the same semantics as a <code>match</code> element.</p>
 </div>
 </div>
-</div>
 <div class="sect3">
-<h4 id="jmx-authorization-in-broker-xml"><a class="anchor" href="#jmx-authorization-in-broker-xml"></a><a class="link" href="#jmx-authorization-in-broker-xml">2.1.2. JMX authorization in broker.xml</a></h4>
+<h4 id="configuring-rbac-in-broker-xml"><a class="anchor" href="#configuring-rbac-in-broker-xml"></a><a class="link" href="#configuring-rbac-in-broker-xml">2.2.2. Configuring RBAC in broker.xml</a></h4>
 <div class="paragraph">
-<p>The existing <a href="security.html#role-based-security-for-addresses">security-settings</a> in broker.xml can be used for JMX RBAC.</p>
+<p>The existing <a href="security.html#role-based-security-for-addresses">security-settings</a> in <code>broker.xml</code> can be used for RBAC.</p>
 </div>
 <div class="paragraph">
-<p>Using the <code>view</code> and <code>edit</code> permissions on matches in security-settings provides an alternative to the authorization section in management.xml.
+<p>Using the <code>view</code> and <code>edit</code> permissions on matches in <code>security-settings</code> provides an alternative to the <code>authorization</code> section in <code>management.xml</code>.
 Using a single security model based on addresses, with reloadable configuration, simplifies operation.</p>
 </div>
 <div class="paragraph">
@@ -712,167 +718,77 @@ for the broker domain, the domain is omitted.
 <span class="nt">&lt;/security-setting&gt;</span></code></pre>
 </div>
 </div>
+<div class="sect4">
+<h5 id="web-console-access"><a class="anchor" href="#web-console-access"></a><a class="link" href="#web-console-access">Web Console Access</a></h5>
+<div class="paragraph">
+<p>The <a href="management-console.html#management-console">web console</a> determines which MBeans and operations to display for the current user by invoking <code>canInvoke</code> on the <code>ArtemisJMXSecurity</code> MBean.
+This MBean is guarded like any other, so console users need the <code>view</code> permission on it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;security-setting</span> <span class="na">match=</span><span class="s">"mops.hawtio.security.ArtemisJMXSecurity.#"</span><span class="nt">&gt;</span>
+   <span class="nt">&lt;permission</span> <span class="na">type=</span><span class="s">"view"</span> <span class="na">roles=</span><span class="s">"amq"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/security-setting&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>view</code> permission is the one required here because <code>canInvoke</code> matches the default <a href="configuration-index.html#view-permission-method-match-pattern"><code>view-permission-method-match-pattern</code></a>.
+If you remove <code>canInvoke</code> from that pattern then <code>edit</code> is required instead.
+Only one of the two is ever required for a given operation because <code>view</code> and <code>edit</code> are independent of each other.
+Granting one does not satisfy a check for the other.</p>
+</div>
+<div class="paragraph">
+<p>Without the required permission the console cannot determine the user&#8217;s rights, so it will present MBeans and operations as invokable even when the broker will ultimately reject them.
+Granting it does not expose anything additional since <code>canInvoke</code> only reports on the permissions the user already has.</p>
+</div>
+</div>
 </div>
 <div class="sect3">
-<h4 id="local-jmx-access-with-jconsole"><a class="anchor" href="#local-jmx-access-with-jconsole"></a><a class="link" href="#local-jmx-access-with-jconsole">2.1.3. Local JMX Access with JConsole</a></h4>
+<h4 id="artemis_rbac_mbean_server_guard"><a class="anchor" href="#artemis_rbac_mbean_server_guard"></a><a class="link" href="#artemis_rbac_mbean_server_guard">2.2.3. ArtemisRbacMBeanServerBuilder and ArtemisRbacInvocationHandler</a></h4>
 <div class="paragraph">
-<p>Due to the authorisation which is enabled by default, the broker can <em>not</em> be managed locally using JConsole when connecting as a <em>local  process</em>.
-This is because JConsole does not pass any authentication information when connecting this way, which means the user cannot, therefore, be authorised  for any management operations.
-To use JConsole, the user will either have to disable authorisation by completely removing the <code>authorisation</code> element from <code>management.xml</code> or by enabling remote access and providing the proper username and password credentials (discussed next).</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="remote-jmx-access"><a class="anchor" href="#remote-jmx-access"></a><a class="link" href="#remote-jmx-access">2.1.4. Remote JMX Access</a></h4>
-<div class="paragraph">
-<p>By default, remote JMX access to Artemis is disabled for security reasons.</p>
+<p>The <code>ArtemisRbacMBeanServerBuilder</code> class, when configured as value for the system property <code>javax.management.builder.initial</code> will cause the <code>ArtemisRbacInvocationHandler</code> to be installed on every JMX MBeanServer in the JVM.
+The <code>ArtemisRbacInvocationHandler</code> intercepts all operations on the MBeanServer and chooses to guard a subsection of those operations.</p>
 </div>
 <div class="paragraph">
-<p>Artemis has a JMX agent which allows access to JMX MBeans remotely.
-This is configured via the <code>connector</code> element in the <code>management.xml</code> configuration file.
-To enable this, you add the following XML:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;connector</span> <span class="na">connector-port=</span><span class="s">"1099"</span><span class="nt">/&gt;</span></code></pre>
-</div>
+<p>For guarded operations the <code>view</code> or <code>edit</code> permissions are required to make an invocation.
+If the current authenticated subject does not have the required roles to grant those permissions, a security exception is thrown.</p>
 </div>
 <div class="paragraph">
-<p>This exposes the agent remotely on the port <code>1099</code>.
-If you were connecting via JConsole you would connect as a remote process using the service url:</p>
+<p>For query operations on the MBeanServer, the results of the query are limited to entries that have the required <code>view</code> permission.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="nowrap">service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi</pre>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="management-via-the-web-console"><a class="anchor" href="#management-via-the-web-console"></a><a class="link" href="#management-via-the-web-console">3. Management via the Web Console</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="management-console.html">web console</a> that ships with Artemis uses Jolokia under the covers which, in turn, uses JMX MBeans via HTTP.
+This will use the authentication configuration as described in <a href="#configuring-role-based-access-control-for-management">Configuring Role Based Access Control for Management</a>.
+This means that when MBeans are accessed via the console the credentials used to log into the console and the roles associated with them.</p>
 </div>
 <div class="paragraph">
-<p>You&#8217;d be able to supply an appropriate user name and password in this case as well.</p>
+<p>By default, access to the console is only allowed via users with the <code>amq</code> role.
+For Linux (and similar) systems this is configured in the <code>artemis.profile</code> via the <code>HAWTIO_ROLES</code> variable (e.g. <code>HAWTIO_ROLES='amq'</code>).
+For windows systems this is configured in <code>artemis.profile.cmd</code> via the <code>hawtio.roles</code> system property (e.g. <code>-Dhawtio.roles=amq</code>).
+You can configure multiple roles by using a comma-separated list, e.g. <code>amq,view,update</code>.</p>
 </div>
 <div class="paragraph">
-<p>You can also configure the connector using the following:</p>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">connector-host</dt>
-<dd>
-<p>The host to expose the agent on.</p>
-</dd>
-<dt class="hdlist1">connector-port</dt>
-<dd>
-<p>The port to expose the agent on.</p>
-</dd>
-<dt class="hdlist1">rmi-registry-port</dt>
-<dd>
-<p>The port that the RMI registry binds to.
-If not set, the port is always random.
-Set to avoid problems with remote JMX connections tunnelled through firewall.</p>
-</dd>
-<dt class="hdlist1">jmx-realm</dt>
-<dd>
-<p>The jmx realm to use for authentication, defaults to <code>activemq</code> to match the JAAS configuration.</p>
-</dd>
-<dt class="hdlist1">object-name</dt>
-<dd>
-<p>The object name to expose the remote connector on;
-default is <code>connector:name=rmi</code>.</p>
-</dd>
-<dt class="hdlist1">secured</dt>
-<dd>
-<p>Whether the connector is secured using SSL.</p>
-</dd>
-<dt class="hdlist1">key-store-path</dt>
-<dd>
-<p>The location of the keystore.</p>
-</dd>
-<dt class="hdlist1">key-store-password</dt>
-<dd>
-<p>The keystore password.
-This can be <a href="masking-passwords.html#masking-passwords">masked</a>.</p>
-</dd>
-<dt class="hdlist1">key-store-provider</dt>
-<dd>
-<p>The provider;
-<code>JKS</code> by default.</p>
-</dd>
-<dt class="hdlist1">trust-store-path</dt>
-<dd>
-<p>The location of the truststore.</p>
-</dd>
-<dt class="hdlist1">trust-store-password</dt>
-<dd>
-<p>The trustore password.
-This can be <a href="masking-passwords.html#masking-passwords">masked</a>.</p>
-</dd>
-<dt class="hdlist1">trust-store-provider</dt>
-<dd>
-<p>The provider;
-<code>JKS</code> by default.</p>
-</dd>
-<dt class="hdlist1">password-codec</dt>
-<dd>
-<p>The fully qualified class name of the password codec to use.
-See the <a href="masking-passwords.html#masking-passwords">password masking</a> documentation for more details on how this works.</p>
-</dd>
-</dl>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>It is important to note that the rmi registry will pick an ip address to bind to, If you have a multi IP addresses/NICs  present on the system then you can choose the ip address to use by adding the following to artemis.profile <code>-Djava.rmi.server.hostname=localhost</code></p>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>Remote connections using the default JVM Agent not enabled by default as Artemis exposes the MBean Server via its own configuration.
-This is so Artemis can leverage the JAAS authentication layer via JMX.
-If you want to expose this then you will need to disable both the connector and the authorisation by removing them from the <code>management.xml</code> configuration.
-Please refer to <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/management/agent.html">Java Management guide</a> to configure the server for remote management (system properties must be set in <code>artemis.profile</code>).</p>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>By default, the broker uses the JMX domain <code>&#8220;`org.apache.activemq.artemis`&#8221;</code>.
-To manage several brokers from the <em>same</em> MBeanServer, the JMX domain can be configured for each individual broker by setting <code>jmx-domain</code> in <code>broker.xml</code>:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="c">&lt;!-- use a specific JMX domain for Apache Artemis MBeans --&gt;</span>
-<span class="nt">&lt;jmx-domain&gt;</span>my.org.apache.activemq<span class="nt">&lt;/jmx-domain&gt;</span></code></pre>
+<p>If a user doesn&#8217;t have the correct role to invoke a specific operation then this will display an authorisation exception in the console.</p>
 </div>
 </div>
 </div>
-</div>
-<div class="sect2">
-<h3 id="example"><a class="anchor" href="#example"></a><a class="link" href="#example">2.2. Example</a></h3>
-<div class="paragraph">
-<p>See the <a href="examples.html#jmx-management">JMX Management Example</a> which shows how to use a remote connection to JMX and MBean proxies to manage a broker.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="exposing-jmx-using-jolokia"><a class="anchor" href="#exposing-jmx-using-jolokia"></a><a class="link" href="#exposing-jmx-using-jolokia">2.3. Exposing JMX using Jolokia</a></h3>
+<div class="sect1">
+<h2 id="management-via-http"><a class="anchor" href="#management-via-http"></a><a class="link" href="#management-via-http">4. Management via HTTP</a></h2>
+<div class="sectionbody">
 <div class="paragraph">
 <p>The default broker configuration ships with the <a href="https://jolokia.org">Jolokia</a> HTTP agent deployed as a web application.
 Jolokia is a remote JMX-over-HTTP bridge that exposes MBeans.
 For a full guide as to how to use it refer to <a href="https://jolokia.org/reference/html/manual/jolokia_protocol.html">Jolokia documentation</a>.</p>
 </div>
-<div class="sect3">
-<h4 id="reading-an-attribute"><a class="anchor" href="#reading-an-attribute"></a><a class="link" href="#reading-an-attribute">2.3.1. Reading an Attribute</a></h4>
+<div class="sect2">
+<h3 id="reading-an-attribute"><a class="anchor" href="#reading-an-attribute"></a><a class="link" href="#reading-an-attribute">4.1. Reading an Attribute</a></h3>
 <div class="paragraph">
 <p>A simple example to check whether a broker is active would be to use a <code>curl</code> command like this:</p>
 </div>
@@ -930,8 +846,8 @@ You could easily parse this JSON data with a tool like <a href="https://jqlang.g
 <p>See more details on Jolokia&#8217;s <code>read</code> functionality in the <a href="https://jolokia.org/reference/html/manual/jolokia_protocol.html#read">Jolokia documentation</a>.</p>
 </div>
 </div>
-<div class="sect3">
-<h4 id="executing-an-operation"><a class="anchor" href="#executing-an-operation"></a><a class="link" href="#executing-an-operation">2.3.2. Executing an Operation</a></h4>
+<div class="sect2">
+<h3 id="executing-an-operation"><a class="anchor" href="#executing-an-operation"></a><a class="link" href="#executing-an-operation">4.2. Executing an Operation</a></h3>
 <div class="paragraph">
 <p>Aside from reading an attribute the next most common task is executing an operation.
 For example, you can list the connections to the broker with <code>curl</code> and parse the output with <code>jq</code> like this:</p>
@@ -1026,9 +942,8 @@ For example, you can list the connections to the broker with <code>curl</code> a
 <p>See more details on Jolokia&#8217;s <code>exec</code> functionality in the <a href="https://jolokia.org/reference/html/manual/jolokia_protocol.html#exec">Jolokia documentation</a>.</p>
 </div>
 </div>
-</div>
 <div class="sect2">
-<h3 id="management-method-option-syntax"><a class="anchor" href="#management-method-option-syntax"></a><a class="link" href="#management-method-option-syntax">2.4. Management Method Option Syntax</a></h3>
+<h3 id="management-method-option-syntax"><a class="anchor" href="#management-method-option-syntax"></a><a class="link" href="#management-method-option-syntax">4.3. Management Method Option Syntax</a></h3>
 <div class="paragraph">
 <p>When there are lots of these resources to manage it can sometimes be difficult to find a particular resource.
 For example, if there are 1,000 connections to the broker and you just want to manage one particular connection that is using a specific client ID.
@@ -1513,7 +1428,7 @@ A handful of management operations support a special JSON syntax to filter resul
 </dl>
 </div>
 <div class="sect3">
-<h4 id="sorting"><a class="anchor" href="#sorting"></a><a class="link" href="#sorting">2.4.1. Sorting</a></h4>
+<h4 id="sorting"><a class="anchor" href="#sorting"></a><a class="link" href="#sorting">4.3.1. Sorting</a></h4>
 <div class="paragraph">
 <p>Results can be sorted by any field in either ascending (<code>asc</code>) or descending (<code>desc</code>) order.
 For example, use something like this in a call to <code>listConnections</code> to get all the AMQP connections with the newest connections first.</p>
@@ -1531,7 +1446,7 @@ For example, use something like this in a call to <code>listConnections</code> t
 </div>
 </div>
 <div class="sect3">
-<h4 id="pagination"><a class="anchor" href="#pagination"></a><a class="link" href="#pagination">2.4.2. Pagination</a></h4>
+<h4 id="pagination"><a class="anchor" href="#pagination"></a><a class="link" href="#pagination">4.3.2. Pagination</a></h4>
 <div class="paragraph">
 <p>These methods also support <em>pagination</em>.
 In other words, the results can be divided into groups and then iterated through.
@@ -1543,37 +1458,10 @@ This is how, for example, the web console displays paginated results.</p>
 </div>
 </div>
 </div>
-<div class="sect2">
-<h3 id="jmx-and-the-web-console"><a class="anchor" href="#jmx-and-the-web-console"></a><a class="link" href="#jmx-and-the-web-console">2.5. JMX and the Web Console</a></h3>
-<div class="paragraph">
-<p>The web console that ships with Artemis uses Jolokia under the covers which in turn uses JMX.
-This will use the authentication configuration as described in the <a href="#role-based-authorisation-for-jmx">Role Based Authorisation for JMX section</a>.
-This means that when MBeans are accessed via the console the credentials used to log into the console and the roles associated with them.
-By default, access to the console is only allow via users with the <code>amq</code> role.
-This is configured in the <code>artemis.profile</code> via the system property <code>-Dhawtio.role=amq</code>.
-You can configure multiple roles by changing this to <code>-Dhawtio.roles=amq,view,update</code>.</p>
-</div>
-<div class="paragraph">
-<p>If a user doesn&#8217;t have the correct role to invoke a specific operation then this will display an authorisation exception in the console.</p>
-</div>
-<div class="sect3">
-<h4 id="artemis_rbac_mbean_server_guard"><a class="anchor" href="#artemis_rbac_mbean_server_guard"></a><a class="link" href="#artemis_rbac_mbean_server_guard">2.5.1. ArtemisRbacMBeanServerBuilder and ArtemisRbacInvocationHandler</a></h4>
-<div class="paragraph">
-<p>The ArtemisRbacMBeanServerBuilder class, when configured as value for the system property <code>javax.management.builder.initial</code> will cause the ArtemisRbacInvocationHandler to be installed on every JMX MBeanServer in the JVM.
-The ArtemisRbacInvocationHandler intercepts all operations on the MBeanServer and chooses to guard a subsection of those operations.</p>
-</div>
-<div class="paragraph">
-<p>For guarded operations the <code>view</code> or <code>edit</code> permissions are required to make an invocation. If the current authenticated subject does not have the required roles to grant those permissions, a security exception is thrown.</p>
-</div>
-<div class="paragraph">
-<p>For query operations on the MBeanServer, the results of the query are limited to entries that have the required <code>view</code> permission.</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="using-management-message-api"><a class="anchor" href="#using-management-message-api"></a><a class="link" href="#using-management-message-api">3. Using Management Message API</a></h2>
+<h2 id="management-via-messages"><a class="anchor" href="#management-via-messages"></a><a class="link" href="#management-via-messages">5. Management via Messages</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The management message API is accessed by sending Core Client messages to a special address, the <em>management address</em>.</p>
@@ -1660,7 +1548,7 @@ When called with a message from a different JMS library, an exception will be th
 </table>
 </div>
 <div class="sect2">
-<h3 id="configuring-management"><a class="anchor" href="#configuring-management"></a><a class="link" href="#configuring-management">3.1. Configuring Management</a></h3>
+<h3 id="configuring-message-management"><a class="anchor" href="#configuring-message-management"></a><a class="link" href="#configuring-message-management">5.1. Configuring Message Management</a></h3>
 <div class="paragraph">
 <p>The management address to send management messages is configured in <code>broker.xml</code>:</p>
 </div>
@@ -1686,7 +1574,7 @@ This is also configured in broker.xml:</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="fine-grained-rbac-on-management-messages"><a class="anchor" href="#fine-grained-rbac-on-management-messages"></a><a class="link" href="#fine-grained-rbac-on-management-messages">3.2. Fine grained RBAC on management messages</a></h3>
+<h3 id="fine-grained-rbac-on-management-messages"><a class="anchor" href="#fine-grained-rbac-on-management-messages"></a><a class="link" href="#fine-grained-rbac-on-management-messages">5.2. Fine grained RBAC on management messages</a></h3>
 <div class="paragraph">
 <p>There is optional RBAC on the content of management messages sent to the management address.
 RBAC is enabled through configuration by setting the attribute <a href="configuration-index.html#management-message-rbac">management-message-rbac</a> to <code>true</code>.</p>
@@ -1742,7 +1630,7 @@ The <code>manage</code> permission is required to execute management operations 
 </div>
 </div>
 <div class="sect2">
-<h3 id="management-example"><a class="anchor" href="#management-example"></a><a class="link" href="#management-example">3.3. Management Example</a></h3>
+<h3 id="management-message-example"><a class="anchor" href="#management-message-example"></a><a class="link" href="#management-message-example">5.3. Management Message Example</a></h3>
 <div class="paragraph">
 <p>See the <a href="examples.html#management">Management Example</a> which shows how to use JMS messages to manage the broker.</p>
 </div>
@@ -1750,7 +1638,160 @@ The <code>manage</code> permission is required to execute management operations 
 </div>
 </div>
 <div class="sect1">
-<h2 id="management-notifications"><a class="anchor" href="#management-notifications"></a><a class="link" href="#management-notifications">4. Management Notifications</a></h2>
+<h2 id="management-via-jmx"><a class="anchor" href="#management-via-jmx"></a><a class="link" href="#management-via-jmx">6. Management via JMX</a></h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="local-jmx-access-with-jconsole"><a class="anchor" href="#local-jmx-access-with-jconsole"></a><a class="link" href="#local-jmx-access-with-jconsole">6.1. Local JMX Access with JConsole</a></h3>
+<div class="paragraph">
+<p>Due to the authorisation which is enabled by default, the broker can <em>not</em> be managed locally using JConsole when connecting as a <em>local process</em>.
+This is because JConsole does not pass any authentication information when connecting this way, which means the user cannot, therefore, be authorised  for any management operations.
+To use JConsole, the user will either have to disable authorisation by completely removing the <code>authorisation</code> element from <code>management.xml</code> or by enabling remote access and providing the proper username and password credentials (discussed next).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="remote-jmx-access"><a class="anchor" href="#remote-jmx-access"></a><a class="link" href="#remote-jmx-access">6.2. Remote JMX Access</a></h3>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Whether local or remote, direct JMX/RMI connections to the broker (e.g. via JConsole, etc.) are strongly discouraged for security reasons.
+Such connections are <a href="threat-model.html#management-interfaces-not-covered">out of scope</a> for the project&#8217;s threat model.
+Use only for development purposes.
+Never deploy such a configuration to production.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Artemis allows access to JMX MBeans remotely.
+This is configured via the <code>connector</code> element in the <code>management.xml</code> configuration file.
+To enable this, you add the following XML:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;connector</span> <span class="na">connector-port=</span><span class="s">"1099"</span><span class="nt">/&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This exposes the agent remotely on the port <code>1099</code>.
+If you were connecting via JConsole you would connect as a remote process using the service url:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You&#8217;d be able to supply an appropriate user name and password in this case as well.</p>
+</div>
+<div class="paragraph">
+<p>You can also configure the connector using the following:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">connector-host</dt>
+<dd>
+<p>The host to expose the agent on.</p>
+</dd>
+<dt class="hdlist1">connector-port</dt>
+<dd>
+<p>The port to expose the agent on.</p>
+</dd>
+<dt class="hdlist1">rmi-registry-port</dt>
+<dd>
+<p>The port that the RMI registry binds to.
+If not set, the port is always random.
+Set to avoid problems with remote JMX connections tunnelled through firewall.</p>
+</dd>
+<dt class="hdlist1">jmx-realm</dt>
+<dd>
+<p>The jmx realm to use for authentication, defaults to <code>activemq</code> to match the JAAS configuration.</p>
+</dd>
+<dt class="hdlist1">object-name</dt>
+<dd>
+<p>The object name to expose the remote connector on;
+default is <code>connector:name=rmi</code>.</p>
+</dd>
+<dt class="hdlist1">secured</dt>
+<dd>
+<p>Whether the connector is secured using SSL.</p>
+</dd>
+<dt class="hdlist1">key-store-path</dt>
+<dd>
+<p>The location of the keystore.</p>
+</dd>
+<dt class="hdlist1">key-store-password</dt>
+<dd>
+<p>The keystore password.
+This can be <a href="masking-passwords.html#masking-passwords">masked</a>.</p>
+</dd>
+<dt class="hdlist1">key-store-provider</dt>
+<dd>
+<p>The provider;
+<code>JKS</code> by default.</p>
+</dd>
+<dt class="hdlist1">trust-store-path</dt>
+<dd>
+<p>The location of the truststore.</p>
+</dd>
+<dt class="hdlist1">trust-store-password</dt>
+<dd>
+<p>The trustore password.
+This can be <a href="masking-passwords.html#masking-passwords">masked</a>.</p>
+</dd>
+<dt class="hdlist1">trust-store-provider</dt>
+<dd>
+<p>The provider;
+<code>JKS</code> by default.</p>
+</dd>
+<dt class="hdlist1">password-codec</dt>
+<dd>
+<p>The fully qualified class name of the password codec to use.
+See the <a href="masking-passwords.html#masking-passwords">password masking</a> documentation for more details on how this works.</p>
+</dd>
+</dl>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>It is important to note that the rmi registry will pick an ip address to bind to, If you have a multi IP addresses/NICs  present on the system then you can choose the ip address to use by adding the following to artemis.profile <code>-Djava.rmi.server.hostname=localhost</code></p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Remote connections using the default JVM Agent not enabled by default as Artemis exposes the MBean Server via its own configuration.
+This is so Artemis can leverage the JAAS authentication layer via JMX.
+If you want to expose this then you will need to disable both the connector and the authorisation by removing them from the <code>management.xml</code> configuration.
+Please refer to <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/management/agent.html">Java Management guide</a> to configure the server for remote management (system properties must be set in <code>artemis.profile</code>).</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="management-notifications"><a class="anchor" href="#management-notifications"></a><a class="link" href="#management-notifications">7. Management Notifications</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The broker emits <em>notifications</em> to inform listeners of potentially interesting events (creation of new resources, security violation, etc.).</p>
@@ -1769,13 +1810,13 @@ The <code>manage</code> permission is required to execute management operations 
 </ul>
 </div>
 <div class="sect2">
-<h3 id="jmx-notifications"><a class="anchor" href="#jmx-notifications"></a><a class="link" href="#jmx-notifications">4.1. JMX Notifications</a></h3>
+<h3 id="jmx-notifications"><a class="anchor" href="#jmx-notifications"></a><a class="link" href="#jmx-notifications">7.1. JMX Notifications</a></h3>
 <div class="paragraph">
 <p>If JMX is enabled (see Configuring JMX section), JMX notifications can be received by subscribing to <code>org.apache.activemq.artemis:type=Broker,brokerName=&lt;broker name&gt;,module=Core,serviceType=Server</code> for notifications on resources.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="notification-messages"><a class="anchor" href="#notification-messages"></a><a class="link" href="#notification-messages">4.2. Notification Messages</a></h3>
+<h3 id="notification-messages"><a class="anchor" href="#notification-messages"></a><a class="link" href="#notification-messages">7.2. Notification Messages</a></h3>
 <div class="paragraph">
 <p>A special address is defined for <em>management notification</em>.
 Queues can be bound to this address so that clients will receive management notifications as messages.</p>
@@ -1791,7 +1832,7 @@ It can then receive the notifications from its queue.</p>
 <p>Since notifications are regular messages, it is possible to use message selectors to filter out notifications and receive only a subset of all the notifications emitted by the server.</p>
 </div>
 <div class="sect3">
-<h4 id="configuring-the-management-notification-address"><a class="anchor" href="#configuring-the-management-notification-address"></a><a class="link" href="#configuring-the-management-notification-address">4.2.1. Configuring The Management Notification Address</a></h4>
+<h4 id="configuring-the-management-notification-address"><a class="anchor" href="#configuring-the-management-notification-address"></a><a class="link" href="#configuring-the-management-notification-address">7.2.1. Configuring The Management Notification Address</a></h4>
 <div class="paragraph">
 <p>The management notification address to receive management notifications is configured in <code>broker.xml</code>:</p>
 </div>
@@ -1805,7 +1846,7 @@ It can then receive the notifications from its queue.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="suppressing-session-notifications"><a class="anchor" href="#suppressing-session-notifications"></a><a class="link" href="#suppressing-session-notifications">4.2.2. Suppressing Session Notifications</a></h4>
+<h4 id="suppressing-session-notifications"><a class="anchor" href="#suppressing-session-notifications"></a><a class="link" href="#suppressing-session-notifications">7.2.2. Suppressing Session Notifications</a></h4>
 <div class="paragraph">
 <p>Some messaging patterns can generate a lot of <code>SESSION_CREATED</code> and  <code>SESSION_CLOSED</code> notifications.
 In a clustered environment this will come with some computational overhead.
@@ -1822,7 +1863,7 @@ Default value is <code>false</code></p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="receiving-notification-messages"><a class="anchor" href="#receiving-notification-messages"></a><a class="link" href="#receiving-notification-messages">4.2.3. Receiving Notification Messages</a></h4>
+<h4 id="receiving-notification-messages"><a class="anchor" href="#receiving-notification-messages"></a><a class="link" href="#receiving-notification-messages">7.2.3. Receiving Notification Messages</a></h4>
 <div class="paragraph">
 <p>A Core JMS Client can be used to receive notifications:</p>
 </div>
@@ -1852,13 +1893,13 @@ Default value is <code>false</code></p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="example-2"><a class="anchor" href="#example-2"></a><a class="link" href="#example-2">4.3. Example</a></h3>
+<h3 id="example"><a class="anchor" href="#example"></a><a class="link" href="#example">7.3. Example</a></h3>
 <div class="paragraph">
 <p>See the <a href="examples.html#management-notification">Management Notification Example</a> which shows how to use a JMS <code>MessageListener</code> to receive management notifications.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="notification-types-and-headers"><a class="anchor" href="#notification-types-and-headers"></a><a class="link" href="#notification-types-and-headers">4.4. Notification Types and Headers</a></h3>
+<h3 id="notification-types-and-headers"><a class="anchor" href="#notification-types-and-headers"></a><a class="link" href="#notification-types-and-headers">7.4. Notification Types and Headers</a></h3>
 <div class="paragraph">
 <p>Below is a list of all the different kinds of notifications as well as which headers are on the messages.
 Every notification has a <code>_AMQ_NotifType</code> (value noted in parentheses) and <code>_AMQ_NotifTimestamp</code> header.
@@ -1980,7 +2021,7 @@ The timestamp is the un-formatted result of a call to <code>java.lang.System.cur
 </div>
 </div>
 <div class="sect1">
-<h2 id="message-counters"><a class="anchor" href="#message-counters"></a><a class="link" href="#message-counters">5. Message Counters</a></h2>
+<h2 id="message-counters"><a class="anchor" href="#message-counters"></a><a class="link" href="#message-counters">8. Message Counters</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Message counters can be used to obtain information on queues <em>over time</em> as the broker keeps a history on queue metrics.</p>
@@ -2032,7 +2073,7 @@ For example, to know specifically how many messages were <em>consumed</em> from 
 </dl>
 </div>
 <div class="sect2">
-<h3 id="configuring-message-counters"><a class="anchor" href="#configuring-message-counters"></a><a class="link" href="#configuring-message-counters">5.1. Configuring Message Counters</a></h3>
+<h3 id="configuring-message-counters"><a class="anchor" href="#configuring-message-counters"></a><a class="link" href="#configuring-message-counters">8.1. Configuring Message Counters</a></h3>
 <div class="paragraph">
 <p>By default, message counters are disabled as it might have a small negative effect on memory.</p>
 </div>
@@ -2079,7 +2120,7 @@ For example, to retrieve message counters on a queue using JMX:</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="example-3"><a class="anchor" href="#example-3"></a><a class="link" href="#example-3">5.2. Example</a></h3>
+<h3 id="example-2"><a class="anchor" href="#example-2"></a><a class="link" href="#example-2">8.2. Example</a></h3>
 <div class="paragraph">
 <p>See the <a href="examples.html#message-counter">Message Counter Example</a> which shows how to use message counters to retrieve information on a queue.</p>
 </div>

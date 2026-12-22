@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Authentication &amp; Authorization</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#basic-configuration">1. Basic Configuration</a></li>
 <li><a href="#boot-time-security-configuration-via-system-properties">2. Boot-time Security Configuration via System Properties</a>
@@ -123,6 +123,9 @@
 <p>Security configuration can be provided at boot time via system properties, which will override any security settings defined in <code>bootstrap.xml</code>.
 This is useful for containerized deployments or scenarios where configuration needs to be injected without modifying configuration files.</p>
 </div>
+<div class="paragraph">
+<p>These are Java system properties, not options of the <code>run</code> command, so they must be passed to Java, for example with the <code>JAVA_ARGS_APPEND</code> environment variable or in <code>JAVA_ARGS</code> in <code>artemis.profile</code>.</p>
+</div>
 <div class="sect2">
 <h3 id="jaas-security-via-system-properties"><a class="anchor" href="#jaas-security-via-system-properties"></a><a class="link" href="#jaas-security-via-system-properties">2.1. JAAS Security via System Properties</a></h3>
 <div class="paragraph">
@@ -147,7 +150,7 @@ This is equivalent to the <code>certificate-domain</code> attribute of the <code
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="sh">./artemis run <span class="nt">-Dsecurityconfig</span>.jaas.domain<span class="o">=</span>MyDomain <span class="nt">-Dsecurityconfig</span>.jaas.certificateDomain<span class="o">=</span>MyCertDomain</code></pre>
+<pre class="rouge highlight nowrap"><code data-lang="sh"><span class="nv">JAVA_ARGS_APPEND</span><span class="o">=</span><span class="s2">"-Dsecurityconfig.jaas.domain=MyDomain -Dsecurityconfig.jaas.certificateDomain=MyCertDomain"</span> ./artemis run</code></pre>
 </div>
 </div>
 </div>
@@ -175,11 +178,10 @@ Each property key after the <code>properties.</code> prefix will be passed as a 
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="sh">./artemis run <span class="se">\</span>
-  <span class="nt">-Dsecurityconfig</span>.manager.className<span class="o">=</span>org.apache.activemq.artemis.spi.core.security.ActiveMQBasicSecurityManager <span class="se">\</span>
-  <span class="nt">-Dsecurityconfig</span>.manager.properties.bootstrapUser<span class="o">=</span>admin <span class="se">\</span>
-  <span class="nt">-Dsecurityconfig</span>.manager.properties.bootstrapPassword<span class="o">=</span>admin <span class="se">\</span>
-  <span class="nt">-Dsecurityconfig</span>.manager.properties.bootstrapRole<span class="o">=</span>amq</code></pre>
+<pre class="rouge highlight nowrap"><code data-lang="sh"><span class="nv">JAVA_ARGS_APPEND</span><span class="o">=</span><span class="s2">"-Dsecurityconfig.manager.className=org.apache.activemq.artemis.spi.core.security.ActiveMQBasicSecurityManager </span><span class="se">\</span><span class="s2">
+  -Dsecurityconfig.manager.properties.bootstrapUser=admin </span><span class="se">\</span><span class="s2">
+  -Dsecurityconfig.manager.properties.bootstrapPassword=admin </span><span class="se">\</span><span class="s2">
+  -Dsecurityconfig.manager.properties.bootstrapRole=amq"</span> ./artemis run</code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -288,7 +290,7 @@ Either an exact match on the address or a <a href="wildcard-syntax.html#wildcard
 </dl>
 </div>
 <div class="paragraph">
-<p>The following two permissions pertain to operations on the <a href="management.html#management">management apis</a> of the broker. They split management operations into two sets, read-only for <code>view</code>, and <code>edit</code> for mutating operations. The split is controlled by a regular expression. Methods that match will require the <code>view</code> permission, all others require <code>edit</code>. The regular expression can be modified through the configuration attribute <a href="configuration-index.html#view-permission-method-match-pattern"><code>view-permission-method-match-pattern</code></a>. These permissions are applicable to the <a href="management.html#fine-grained-rbac-on-management-messages">management address</a> and to <a href="management.html#jmx-authorization-in-broker-xml">MBean access</a>. They are granted to match addresses prefixed with the <a href="configuration-index.html#management-rbac-prefix">management prefix</a>.</p>
+<p>The following two permissions pertain to operations on the <a href="management.html#management">management apis</a> of the broker. They split management operations into two sets, read-only for <code>view</code>, and <code>edit</code> for mutating operations. The split is controlled by a regular expression. Methods that match will require the <code>view</code> permission, all others require <code>edit</code>. The regular expression can be modified through the configuration attribute <a href="configuration-index.html#view-permission-method-match-pattern"><code>view-permission-method-match-pattern</code></a>. These permissions are applicable to the <a href="management.html#fine-grained-rbac-on-management-messages">management address</a> and to <a href="management.html#configuring-rbac-in-broker-xml">MBean access</a>. They are granted to match addresses prefixed with the <a href="configuration-index.html#management-rbac-prefix">management prefix</a>.</p>
 </div>
 <div class="dlist">
 <dl>
@@ -452,7 +454,7 @@ The explicit goal of using FQQN here is to be <em>exact</em>.</p>
 <p>The <code>view</code> and <code>edit</code> permissions are optionally applied to the management apis of the broker.</p>
 </div>
 <div class="paragraph">
-<p>For RBAC on JMX MBean access they can replace the authorization section in management.xml as described at <a href="management.html#jmx-authorization-in-broker-xml">JMX authorization in broker.xml</a></p>
+<p>For RBAC on JMX MBean access they can replace the authorization section in management.xml as described at <a href="management.html#configuring-rbac-in-broker-xml">JMX authorization in broker.xml</a></p>
 </div>
 <div class="paragraph">
 <p>For RBAC on management resources accessed via messages sent to the management address, the additional permissions are enabled by configuring <a href="configuration-index.html#management-message-rbac"><code>management-message-rbac</code></a> as described at <a href="management.html#fine-grained-rbac-on-management-messages">Fine grained RBAC on management messages</a></p>
@@ -2131,6 +2133,7 @@ However, this security manager <em>may</em> still may have a couple of advantage
 </div>
 <div class="paragraph">
 <p>All user &amp; role data is stored in the bindings journal (or bindings table if using JDBC).
+Therefore, the broker must have <a href="persistence.html#persistence">persistence</a> enabled; it will refuse to start with the basic security manager when <code>persistence-enabled</code> is <code>false</code>.
 The advantage here is that in a primary/backup use-case any user management performed on the primary broker will be reflected on the backup upon failover.</p>
 </div>
 <div class="paragraph">

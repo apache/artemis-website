@@ -1,5 +1,5 @@
 # Current release streams "x.y.[z]" prefixes
 artemis:
-  - "2.57."
+  - "2.58."
 artemis_console:
   - "1.8."

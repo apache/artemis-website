@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Clusters</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#overview">1. Overview</a></li>
 <li><a href="#performance-considerations">2. Performance Considerations</a></li>
@@ -802,11 +802,38 @@ Default is 2000.</p>
 If the max-retry is achieved this node will be considered permanently down and the system will not route messages to this node.
 Default is -1 (infinite retries).</p>
 </dd>
+</dl>
+</div>
+<div id="cluster-connection-reconnect-attempts" class="dlist">
+<dl>
 <dt class="hdlist1">reconnect-attempts</dt>
 <dd>
 <p>The number of times the system will try to reconnect to a node in the cluster.
 If the max-retry is achieved this node will be considered permanently down and the system will stop routing messages to this node.
 Default is -1 (infinite retries).</p>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A node normally announces that it is leaving for good either by shutting down gracefully or by scaling down, but a node which simply disappears (e.g. one which crashes or is partitioned away and never returns) has no direct way to do so.
+Exhausting <code>reconnect-attempts</code> is what retires such a node, and with the default of <code>-1</code> that never happens.
+It is retried forever, and any messages routed to it keep accumulating in its store-and-forward queue, consuming valuable resources.</p>
+</div>
+<div class="paragraph">
+<p>Consider setting <code>reconnect-attempts</code> to a value <code>&gt;= 0</code> chosen, together with <code>retry-interval</code>, <code>retry-interval-multiplier</code>, and <code>max-retry-interval</code>, to span the longest outage you want to survive while still being short enough that a node which never returns is eventually retired.
+With the default <code>retry-interval</code> of 500ms, <code>retry-interval-multiplier</code> of 1, and <code>max-retry-interval</code> of 2000ms, each attempt is roughly half a second apart, so e.g. 600 attempts is about 5 minutes.</p>
+</div>
+<div class="paragraph">
+<p>This matters even more when <code>treat-disconnect-as-permanent</code> is <code>false</code>, since that also stops a graceful shutdown from retiring the node.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 </dd>
 <dt class="hdlist1">use-duplicate-detection</dt>
 <dd>
@@ -928,6 +955,64 @@ A value of <code>0</code> means the system doesn&#8217;t scan the cluster connec
 A value of <code>-1</code> means the system scans the cluster connection topology until there are no more missing cluster nodes.
 Default is 30.</p>
 </dd>
+<dt class="hdlist1">scale-down-reaper-period</dt>
+<dd>
+<p>How often (in milliseconds) the broker runs the store-and-forward reaper.
+When a node scales down or otherwise departs, its store-and-forward queue on the remaining nodes is now <strong>retained</strong> rather than deleted immediately.
+Deleting it eagerly raced the asynchronous completion of an in-flight produce route and could lose messages.
+The reaper reclaims such an orphaned store-and-forward queue only once it is provably idle: owner-less and empty (or with any residual relocated to the scale-down target), and stable across <code>scale-down-reaper-grace-ticks</code> consecutive runs.
+A value <code>&#8656; 0</code> disables the reaper, in which case orphaned store-and-forward queues are retained but never reclaimed.
+Default is 1000.</p>
+</dd>
+<dt class="hdlist1">scale-down-reaper-grace-ticks</dt>
+<dd>
+<p>The number of consecutive reaper runs an orphaned store-and-forward queue must stay idle before it is reclaimed.
+A larger value increases the safety margin against a slow asynchronous route completion at the cost of a longer delay before the queue is reclaimed.
+Default is 10.</p>
+</dd>
+<dt class="hdlist1">scale-down-reaper-max-attempts</dt>
+<dd>
+<p>The maximum number of reaping attempts for an orphaned store-and-forward queue before the reaper gives up.
+Giving up does not delete the queue: it is retained, together with any messages it still holds,
+and the reaper stops checking it, which limits the effort wasted on a queue that is stuck for some reason.
+A value <code>&#8656; 0</code> means unlimited attempts.
+Default is 30.</p>
+</dd>
+<dt class="hdlist1">treat-disconnect-as-permanent</dt>
+<dd>
+<p>When a broker is shut down gracefully it sends a <code>DISCONNECT</code> packet to every other node in the cluster.
+By default the nodes which receive that packet treat it as the sending node leaving the cluster <strong>permanently</strong> and therefore perform internal cleanup and don&#8217;t attempt to reconnect to it.</p>
+<div class="paragraph">
+<p>However, this is not always desirable.
+For example, stopping a pod in Kubernetes sends <code>SIGTERM</code> by default, which triggers a graceful shutdown of the broker even when the node is expected to come straight back (e.g. a rolling restart or a rescheduled pod).
+Setting this parameter to <code>false</code> makes the cluster connection handle a <code>DISCONNECT</code> exactly like it handles any other connection failure, i.e. it keeps retrying the connection according to <code>retry-interval</code>, <code>retry-interval-multiplier</code>, <code>max-retry-interval</code>, and <code>reconnect-attempts</code>.</p>
+</div>
+<div class="paragraph">
+<p>To be clear, <code>DISCONNECT</code> packet sent as part of a scale-down operation is always treated as permanent since the messages of the departing node have already been moved elsewhere.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Set this to <code>false</code> only in combination with a <code>reconnect-attempts</code> greater than or equal to <code>0</code>.</p>
+</div>
+<div class="paragraph">
+<p>Aside from a scale-down, a graceful shutdown is how a node tells the rest of the cluster that it is leaving for good.
+Setting <code>treat-disconnect-as-permanent</code> to <code>false</code> ignores that signal, so a node which is simply stopped is retired only once <code>reconnect-attempts</code> is exhausted, and that will never happen with a <code>reconnect-attempts</code> value of <code>-1</code> (i.e. the default).
+See <a href="#cluster-connection-reconnect-attempts">the caveat under <code>reconnect-attempts</code></a> for why that is a problem and how to choose a suitable <code>reconnect-attempts</code> value.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Default is <code>true</code>.</p>
+</div>
+</dd>
 </dl>
 </div>
 </div>
@@ -972,7 +1057,7 @@ This allows sessions to spread smoothly across the nodes of a cluster and not be
 </div>
 <div class="paragraph">
 <p>The load balancing policy to be used by the client factory is configurable.
-Four out-of-the-box load balancing policies are available, and you can also implement your own.</p>
+Five out-of-the-box load balancing policies are available, and you can also implement your own.</p>
 </div>
 <div class="paragraph">
 <p>The out-of-the-box policies are</p>
@@ -987,6 +1072,16 @@ With this policy the first node is chosen randomly then each subsequent node is 
 </div>
 <div class="paragraph">
 <p>Use <code>org.apache.activemq.artemis.api.core.client.loadbalance.RoundRobinConnectionLoadBalancingPolicy</code> as the <code>&lt;connection-load-balancing-policy-class-name&gt;</code>.</p>
+</div>
+</li>
+<li>
+<p>Sequential.
+With this policy the first node (i.e. 0th element) is always chosen first, and each subsequent node is chosen sequentially in the configured order.</p>
+<div class="paragraph">
+<p>For example nodes will always be chosen in the order A, B, C, D, A, B, C, D.</p>
+</div>
+<div class="paragraph">
+<p>Use <code>org.apache.activemq.artemis.api.core.client.loadbalance.SequentialConnectionLoadBalancingPolicy</code> as the <code>&lt;connection-load-balancing-policy-class-name&gt;</code>.</p>
 </div>
 </li>
 <li>
@@ -1125,6 +1220,41 @@ The default value is <code>-1</code>.</p>
 </div>
 <div class="paragraph">
 <p>It often makes sense to introduce a delay before redistributing as it&#8217;s a common case that a consumer closes but another one quickly is created on the same queue, in such a case you probably don&#8217;t want to redistribute immediately since the new consumer will arrive shortly.</p>
+</div>
+<div class="paragraph">
+<p>The element <code>preserve-delivery-count-on-redistribution</code> controls whether the delivery count of a message survives redistribution.
+By default it is <code>false</code>, i.e. the broker receiving the redistributed message starts counting deliveries from scratch which means <code>max-delivery-attempts</code> is effectively enforced per broker rather than cluster-wide.
+Set it to <code>true</code> to carry the delivery count over, so a message which bounces between nodes still ends up in the dead letter address after <code>max-delivery-attempts</code> deliveries across the whole cluster:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;address-settings&gt;</span>
+   <span class="nt">&lt;address-setting</span> <span class="na">match=</span><span class="s">"#"</span><span class="nt">&gt;</span>
+      <span class="nt">&lt;redistribution-delay&gt;</span>0<span class="nt">&lt;/redistribution-delay&gt;</span>
+      <span class="nt">&lt;preserve-delivery-count-on-redistribution&gt;</span>true<span class="nt">&lt;/preserve-delivery-count-on-redistribution&gt;</span>
+   <span class="nt">&lt;/address-setting&gt;</span>
+<span class="nt">&lt;/address-settings&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The count is carried on the redistributed message in the <code>_AMQ_REDISTRIBUTION_DELIVERY_COUNT</code> property, which stays visible to consumers on the target broker.
+It is only applied by a broker which has <code>preserve-delivery-count-on-redistribution</code> enabled for the address itself, so both ends must be configured for the count to survive a hop.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The delivery count is not preserved if the address on the target broker is <a href="paging.html#paging">paging</a> when the redistributed message arrives.
+Such a message starts again at <code>1</code> on the target, as if the setting were disabled.
+This is uncommon, since redistribution is normally driven by a queue which has no messages left to deliver, but it can still happen (e.g. when the consumer creating the demand is not keeping up, or when another queue on the same address is keeping the address in paging mode).</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 <div class="admonitionblock warning">
 <table>

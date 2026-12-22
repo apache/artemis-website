@@ -34,17 +34,18 @@
 <div id="header">
 <h1>OpenWire</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
-<li><a href="#connection-monitoring">1. Connection Monitoring</a></li>
-<li><a href="#disableenable-advisories">2. Disable/Enable Advisories</a></li>
-<li><a href="#openwire-destination-cache">3. OpenWire Destination Cache</a></li>
-<li><a href="#virtual-topic-consumer-destination-translation">4. Virtual Topic Consumer Destination Translation</a>
+<li><a href="#openwire-frame-size-restrictions">1. Openwire frame size restrictions</a></li>
+<li><a href="#connection-monitoring">2. Connection Monitoring</a></li>
+<li><a href="#disableenable-advisories">3. Disable/Enable Advisories</a></li>
+<li><a href="#openwire-destination-cache">4. OpenWire Destination Cache</a></li>
+<li><a href="#virtual-topic-consumer-destination-translation">5. Virtual Topic Consumer Destination Translation</a>
 <ul class="sectlevel2">
-<li><a href="#selectoraware">4.1. selectorAware</a></li>
+<li><a href="#selectoraware">5.1. selectorAware</a></li>
 </ul>
 </li>
-<li><a href="#logging">5. Logging</a></li>
+<li><a href="#logging">6. Logging</a></li>
 </ul>
 </div>
 </div>
@@ -64,7 +65,34 @@ By default there is an <code>acceptor</code> configured to accept OpenWire conne
 </div>
 </div>
 <div class="sect1">
-<h2 id="connection-monitoring"><a class="anchor" href="#connection-monitoring"></a><a class="link" href="#connection-monitoring">1. Connection Monitoring</a></h2>
+<h2 id="openwire-frame-size-restrictions"><a class="anchor" href="#openwire-frame-size-restrictions"></a><a class="link" href="#openwire-frame-size-restrictions">1. Openwire frame size restrictions</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In Openwire all commands consist of a single frame of encoded bytes including messages e.g. TextMessage, MapMessage etc.
+In order to control the maximum size of a single frame that can be handled by the broker a few options exist, these can also be seen as a means of controlling the maximum message size the broker will accept.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">openwireMaxInitialFrameSize</dt>
+<dd>
+<p>It specifies the maximum size of any frames that arrive prior to the client connection having been authenticated, the default value is 64 kilobytes.</p>
+</dd>
+<dt class="hdlist1">openwireMaxFrameSize</dt>
+<dd>
+<p>It specifies the maximum size of any frames that arrive following successful connection authentication.
+This can be used as a control on the maximum size of any message sent from an Openwire client, the default is 10 megabytes.</p>
+</dd>
+<dt class="hdlist1">openwireMaxInflatedMessageDataSize</dt>
+<dd>
+<p>It specifies the maximum size of any compressed message body data can inflate to before an error triggers connection failure.
+The default is to use the value specified in <code><code>maxFrameSize</code></code> times two.</p>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="connection-monitoring"><a class="anchor" href="#connection-monitoring"></a><a class="link" href="#connection-monitoring">2. Connection Monitoring</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>OpenWire has a few parameters to control how each connection is monitored, they are:</p>
@@ -107,7 +135,7 @@ The shortest duration is taken for the connection.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="disableenable-advisories"><a class="anchor" href="#disableenable-advisories"></a><a class="link" href="#disableenable-advisories">2. Disable/Enable Advisories</a></h2>
+<h2 id="disableenable-advisories"><a class="anchor" href="#disableenable-advisories"></a><a class="link" href="#disableenable-advisories">3. Disable/Enable Advisories</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>By default, advisory topics (<a href="http://activemq.apache.org/advisory-message.html">ActiveMQ Advisory</a>) are created in order to send certain type of advisory messages to listening clients.
@@ -147,7 +175,7 @@ Default value is <code>true</code>.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="openwire-destination-cache"><a class="anchor" href="#openwire-destination-cache"></a><a class="link" href="#openwire-destination-cache">3. OpenWire Destination Cache</a></h2>
+<h2 id="openwire-destination-cache"><a class="anchor" href="#openwire-destination-cache"></a><a class="link" href="#openwire-destination-cache">4. OpenWire Destination Cache</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>For improved performance of the broker we keep a cache of recently used destinations, so that when new messages are dispatched to them, we do not have to do a lookup every time.
@@ -166,7 +194,7 @@ If you are dealing with a large amount of queues you might want to increase this
 </div>
 </div>
 <div class="sect1">
-<h2 id="virtual-topic-consumer-destination-translation"><a class="anchor" href="#virtual-topic-consumer-destination-translation"></a><a class="link" href="#virtual-topic-consumer-destination-translation">4. Virtual Topic Consumer Destination Translation</a></h2>
+<h2 id="virtual-topic-consumer-destination-translation"><a class="anchor" href="#virtual-topic-consumer-destination-translation"></a><a class="link" href="#virtual-topic-consumer-destination-translation">5. Virtual Topic Consumer Destination Translation</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>For existing OpenWire consumers of virtual topic destinations it is possible to configure a mapping function that will translate the virtual topic consumer destination into a FQQN address.
@@ -193,7 +221,7 @@ In an <code>acceptor</code> url it would be:</p>
 <code>virtualTopicConsumerWildcards</code> is multi valued using a <code>,</code> separator.</p>
 </div>
 <div class="sect2">
-<h3 id="selectoraware"><a class="anchor" href="#selectoraware"></a><a class="link" href="#selectoraware">4.1. selectorAware</a></h3>
+<h3 id="selectoraware"><a class="anchor" href="#selectoraware"></a><a class="link" href="#selectoraware">5.1. selectorAware</a></h3>
 <div class="paragraph">
 <p>The mappings support an optional parameter, <code>selectorAware</code> which when true, transfers any selector information from the OpenWire consumer into a queue filter of any auto-created subscription queue.</p>
 </div>
@@ -216,7 +244,7 @@ the selector/filter is persisted with the queue binding in the normal way, such 
 </div>
 </div>
 <div class="sect1">
-<h2 id="logging"><a class="anchor" href="#logging"></a><a class="link" href="#logging">5. Logging</a></h2>
+<h2 id="logging"><a class="anchor" href="#logging"></a><a class="link" href="#logging">6. Logging</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Incoming and outgoing OpenWire commands can be logged by enabling <code>TRACE</code> for <code>org.apache.activemq.artemis.core.protocol.openwire.OpenWireConnection</code>.

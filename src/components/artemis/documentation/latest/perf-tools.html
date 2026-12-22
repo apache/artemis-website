@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Performance Tools</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#case-1-single-producer-single-consumer-over-a-queue">1. Case 1: Single producer Single consumer over a queue</a>
 <ul class="sectlevel2">
@@ -129,13 +129,15 @@ In both cases, the user should set <code>JAVA_ARGS</code> environment variable t
 <pre class="rouge highlight nowrap"><code data-lang="bash"><span class="nv">$ </span>./artemis perf client queue://TEST_QUEUE
 Connection brokerURL <span class="o">=</span> tcp://localhost:61616
 2022-01-18 10:30:54,535 WARN  <span class="o">[</span>org.apache.activemq.artemis.core.client] AMQ212053: CompletionListener/SendAcknowledgementHandler used with <span class="nv">confirmationWindowSize</span><span class="o">=</span><span class="nt">-1</span><span class="nb">.</span> Enable confirmationWindowSize to receive acks from server!
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:          7316 msg/sec
-<span class="nt">---</span> blocked:       6632 msg/sec
-<span class="nt">---</span> completed:     7320 msg/sec
-<span class="nt">---</span> received:      7317 msg/sec
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │         7316 │            6632 │              7320 │             7317 │
 <span class="c"># ...</span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Each second adds a row to the table; <code>--ascii</code> prints the tables in plain ASCII.</p>
 </div>
 <div class="paragraph">
 <p>The test keeps on running, until <code>SIGTERM</code> or <code>SIGINT</code> signals are sent to the Java process (on Linux Console it translates into pressing <strong>CTRL + C</strong>).
@@ -177,22 +179,34 @@ Before looking what the metrics mean, there&#8217;s an initial <code>WARN</code>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight nowrap"><code data-lang="bash"><span class="nv">$ </span>./artemis perf client <span class="nt">--show-latency</span> <span class="nt">--url</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000 <span class="nt">--consumer-url</span> tcp://localhost:61616 queue://TEST_QUEUE
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:          8114 msg/sec
-<span class="nt">---</span> blocked:       8114 msg/sec
-<span class="nt">---</span> completed:     8114 msg/sec
-<span class="nt">---</span> received:      8113 msg/sec
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:    113.01 us - 50.00%:    106.00 us - 90.00%:    142.00 us - 99.00%:    204.00 us - 99.90%:    371.00 us - 99.99%:   3455.00 us - max:      3455.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:    213.71 us - 50.00%:    126.00 us - 90.00%:    177.00 us - 99.00%:   3439.00 us - 99.90%:   7967.00 us - 99.99%:   8895.00 us - max:      8895.00 us
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │         8114 │            8114 │              8114 │             8113 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌───────────────┬────────┬────────┬────────┬─────────┬─────────┬─────────┬─────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span> │   mean │ 50.00% │ 90.00% │  99.00% │  99.90% │  99.99% │     max │
+├───────────────┼────────┼────────┼────────┼─────────┼─────────┼─────────┼─────────┤
+│ send ack <span class="nb">time</span> │ 113.01 │ 106.00 │ 142.00 │  204.00 │  371.00 │ 3455.00 │ 3455.00 │
+│ transfer <span class="nb">time</span> │ 213.71 │ 126.00 │ 177.00 │ 3439.00 │ 7967.00 │ 8895.00 │ 8895.00 │
+└───────────────┴────────┴────────┴────────┴─────────┴─────────┴─────────┴─────────┘
 <span class="c"># CTRL + C pressed</span>
 <span class="nt">---</span> SUMMARY
-<span class="nt">---</span> result:              success
-<span class="nt">---</span> total sent:            70194
-<span class="nt">---</span> total blocked:         70194
-<span class="nt">---</span> total completed:       70194
-<span class="nt">---</span> total received:        70194
-<span class="nt">---</span> aggregated send <span class="nb">time</span>:       mean:    101.53 us - 50.00%:     86.00 us - 90.00%:    140.00 us - 99.00%:    283.00 us - 99.90%:    591.00 us - 99.99%:   2007.00 us - max:     24959.00 us
-<span class="nt">---</span> aggregated transfer <span class="nb">time</span>:   mean:    127.48 us - 50.00%:     97.00 us - 90.00%:    166.00 us - 99.00%:    449.00 us - 99.90%:   4671.00 us - 99.99%:   8255.00 us - max:     27263.00 us</code></pre>
+<span class="nt">---</span> result: success
+┌───────────┬──────────┐
+│ total     │ messages │
+├───────────┼──────────┤
+│ sent      │    70194 │
+│ blocked   │    70194 │
+│ completed │    70194 │
+│ received  │    70194 │
+└───────────┴──────────┘
+┌─────────────────┬────────┬────────┬────────┬────────┬─────────┬─────────┬──────────┐
+│ aggregated <span class="o">(</span>us<span class="o">)</span> │   mean │ 50.00% │ 90.00% │ 99.00% │  99.90% │  99.99% │      max │
+├─────────────────┼────────┼────────┼────────┼────────┼─────────┼─────────┼──────────┤
+│ send <span class="nb">time</span>       │ 101.53 │  86.00 │ 140.00 │ 283.00 │  591.00 │ 2007.00 │ 24959.00 │
+│ transfer <span class="nb">time</span>   │ 127.48 │  97.00 │ 166.00 │ 449.00 │ 4671.00 │ 8255.00 │ 27263.00 │
+└─────────────────┴────────┴────────┴────────┴────────┴─────────┴─────────┴──────────┘</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -314,31 +328,47 @@ This detail is relevant to explain the live rate <a href="#running-it">statistic
 <pre class="rouge highlight nowrap"><code data-lang="bash"><span class="nv">$ </span>./artemis perf client <span class="nt">--warmup</span> 20 <span class="nt">--max-pending</span> 100 <span class="nt">--show-latency</span> <span class="nt">--url</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000 <span class="nt">--consumer-url</span> tcp://localhost:61616 queue://TEST_QUEUE
 Connection brokerURL <span class="o">=</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000
 <span class="c"># first samples shows very BAD performance because client JVM is still warming up</span>
-<span class="nt">---</span> warmup <span class="nb">true</span>
-<span class="nt">---</span> sent:         27366 msg/sec
-<span class="nt">---</span> blocked:        361 msg/sec
-<span class="nt">---</span> completed:    27305 msg/sec
-<span class="nt">---</span> received:     26195 msg/sec
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:   1743.39 us - 50.00%:   1551.00 us - 90.00%:   3119.00 us - 99.00%:   5215.00 us - 99.90%:   8575.00 us - 99.99%:   8703.00 us - max:     23679.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:  11860.32 us - 50.00%:  11583.00 us - 90.00%:  18559.00 us - 99.00%:  24319.00 us - 99.90%:  31359.00 us - 99.99%:  31615.00 us - max:     31615.00 us
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">true</span>   │        27366 │             361 │             27305 │            26195 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌───────────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span> │     mean │   50.00% │   90.00% │   99.00% │   99.90% │   99.99% │      max │
+├───────────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┤
+│ send ack <span class="nb">time</span> │  1743.39 │  1551.00 │  3119.00 │  5215.00 │  8575.00 │  8703.00 │ 23679.00 │
+│ transfer <span class="nb">time</span> │ 11860.32 │ 11583.00 │ 18559.00 │ 24319.00 │ 31359.00 │ 31615.00 │ 31615.00 │
+└───────────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
 <span class="c"># ... &gt; 20 seconds later ...</span>
 <span class="c"># performance is now way better then during warmup</span>
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:         86525 msg/sec
-<span class="nt">---</span> blocked:       5734 msg/sec
-<span class="nt">---</span> completed:    86525 msg/sec
-<span class="nt">---</span> received:     86556 msg/sec
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:   1109.13 us - 50.00%:   1103.00 us - 90.00%:   1447.00 us - 99.00%:   1687.00 us - 99.90%:   5791.00 us - 99.99%:   5983.00 us - max:      5983.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:   4662.94 us - 50.00%:   1679.00 us - 90.00%:  12159.00 us - 99.00%:  14079.00 us - 99.90%:  14527.00 us - 99.99%:  14783.00 us - max:     14783.00 us
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │        86525 │            5734 │             86525 │            86556 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌───────────────┬─────────┬─────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span> │    mean │  50.00% │   90.00% │   99.00% │   99.90% │   99.99% │      max │
+├───────────────┼─────────┼─────────┼──────────┼──────────┼──────────┼──────────┼──────────┤
+│ send ack <span class="nb">time</span> │ 1109.13 │ 1103.00 │  1447.00 │  1687.00 │  5791.00 │  5983.00 │  5983.00 │
+│ transfer <span class="nb">time</span> │ 4662.94 │ 1679.00 │ 12159.00 │ 14079.00 │ 14527.00 │ 14783.00 │ 14783.00 │
+└───────────────┴─────────┴─────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
 <span class="c"># CTRL + C</span>
 <span class="nt">---</span> SUMMARY
-<span class="nt">---</span> result:              success
-<span class="nt">---</span> total sent:          3450389
-<span class="nt">---</span> total blocked:        168863
-<span class="nt">---</span> total completed:     3450389
-<span class="nt">---</span> total received:      3450389
-<span class="nt">---</span> aggregated send <span class="nb">time</span>:       mean:   1056.09 us - 50.00%:   1003.00 us - 90.00%:   1423.00 us - 99.00%:   1639.00 us - 99.90%:   4287.00 us - 99.99%:   7103.00 us - max:     19583.00 us
-<span class="nt">---</span> aggregated transfer <span class="nb">time</span>:   mean:  18647.51 us - 50.00%:  10751.00 us - 90.00%:  54271.00 us - 99.00%:  84991.00 us - 99.90%:  90111.00 us - 99.99%:  93183.00 us - max:     94207.00 us</code></pre>
+<span class="nt">---</span> result: success
+┌───────────┬──────────┐
+│ total     │ messages │
+├───────────┼──────────┤
+│ sent      │  3450389 │
+│ blocked   │   168863 │
+│ completed │  3450389 │
+│ received  │  3450389 │
+└───────────┴──────────┘
+┌─────────────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
+│ aggregated <span class="o">(</span>us<span class="o">)</span> │     mean │   50.00% │   90.00% │   99.00% │   99.90% │   99.99% │      max │
+├─────────────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┤
+│ send <span class="nb">time</span>       │  1056.09 │  1003.00 │  1423.00 │  1639.00 │  4287.00 │  7103.00 │ 19583.00 │
+│ transfer <span class="nb">time</span>   │ 18647.51 │ 10751.00 │ 54271.00 │ 84991.00 │ 90111.00 │ 93183.00 │ 94207.00 │
+└─────────────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -434,8 +464,12 @@ Any latency collected trace on this guide is going to use <a href="https://hdrhi
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="bash"><span class="nt">---</span> aggregated send <span class="nb">time</span>:       mean:   1056.09 us - 50.00%:   1003.00 us - 90.00%:   1423.00 us - 99.00%:   1639.00 us - 99.90%:   4287.00 us - 99.99%:   7103.00 us - max:     19583.00 us
-<span class="nt">---</span> aggregated transfer <span class="nb">time</span>:   mean:  18647.51 us - 50.00%:  10751.00 us - 90.00%:  54271.00 us - 99.00%:  84991.00 us - 99.90%:  90111.00 us - 99.99%:  93183.00 us - max:     94207.00 us</code></pre>
+<pre class="rouge highlight nowrap"><code data-lang="bash">┌─────────────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
+│ aggregated <span class="o">(</span>us<span class="o">)</span> │     mean │   50.00% │   90.00% │   99.00% │   99.90% │   99.99% │      max │
+├─────────────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┤
+│ send <span class="nb">time</span>       │  1056.09 │  1003.00 │  1423.00 │  1639.00 │  4287.00 │  7103.00 │ 19583.00 │
+│ transfer <span class="nb">time</span>   │ 18647.51 │ 10751.00 │ 54271.00 │ 84991.00 │ 90111.00 │ 93183.00 │ 94207.00 │
+└─────────────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -454,24 +488,36 @@ let&#8217;s try by running a load test with ~30% of the max perceived sent rate,
 <div class="content">
 <pre class="rouge highlight nowrap"><code data-lang="bash"><span class="nv">$ </span>./artemis perf client <span class="nt">--rate</span> 30000 <span class="nt">--hdr</span> /tmp/30K.hdr <span class="nt">--warmup</span> 20 <span class="nt">--max-pending</span> 100 <span class="nt">--show-latency</span> <span class="nt">--url</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000 <span class="nt">--consumer-url</span> tcp://localhost:61616 queue://TEST_QUEUE
 <span class="c"># ... after 20 warmup seconds ...</span>
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:         30302 msg/sec
-<span class="nt">---</span> blocked:          0 msg/sec
-<span class="nt">---</span> completed:    30302 msg/sec
-<span class="nt">---</span> received:     30303 msg/sec
-<span class="nt">---</span> send delay <span class="nb">time</span>: mean:     24.20 us - 50.00%:     21.00 us - 90.00%:     54.00 us - 99.00%:     72.00 us - 99.90%:    233.00 us - 99.99%:    659.00 us - max:       731.00 us
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:    150.48 us - 50.00%:    120.00 us - 90.00%:    172.00 us - 99.00%:   1223.00 us - 99.90%:   2543.00 us - 99.99%:   3183.00 us - max:      3247.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:    171.53 us - 50.00%:    135.00 us - 90.00%:    194.00 us - 99.00%:   1407.00 us - 99.90%:   2607.00 us - 99.99%:   3151.00 us - max:      3183.00 us
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │        30302 │               0 │             30302 │            30303 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌─────────────────┬────────┬────────┬────────┬─────────┬─────────┬─────────┬─────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span>   │   mean │ 50.00% │ 90.00% │  99.00% │  99.90% │  99.99% │     max │
+├─────────────────┼────────┼────────┼────────┼─────────┼─────────┼─────────┼─────────┤
+│ send delay <span class="nb">time</span> │  24.20 │  21.00 │  54.00 │   72.00 │  233.00 │  659.00 │  731.00 │
+│ send ack <span class="nb">time</span>   │ 150.48 │ 120.00 │ 172.00 │ 1223.00 │ 2543.00 │ 3183.00 │ 3247.00 │
+│ transfer <span class="nb">time</span>   │ 171.53 │ 135.00 │ 194.00 │ 1407.00 │ 2607.00 │ 3151.00 │ 3183.00 │
+└─────────────────┴────────┴────────┴────────┴─────────┴─────────┴─────────┴─────────┘
 <span class="c"># CTRL + C</span>
 <span class="nt">---</span> SUMMARY
-<span class="nt">---</span> result:              success
-<span class="nt">---</span> total sent:          1216053
-<span class="nt">---</span> total blocked:           845
-<span class="nt">---</span> total completed:     1216053
-<span class="nt">---</span> total received:      1216053
-<span class="nt">---</span> aggregated delay send <span class="nb">time</span>: mean:     35.84 us - 50.00%:     20.00 us - 90.00%:     55.00 us - 99.00%:    116.00 us - 99.90%:   3359.00 us - 99.99%:   5503.00 us - max:      6495.00 us
-<span class="nt">---</span> aggregated send <span class="nb">time</span>:       mean:    147.38 us - 50.00%:    117.00 us - 90.00%:    165.00 us - 99.00%:    991.00 us - 99.90%:   4191.00 us - 99.99%:   5695.00 us - max:      7103.00 us
-<span class="nt">---</span> aggregated transfer <span class="nb">time</span>:   mean:    178.48 us - 50.00%:    134.00 us - 90.00%:    188.00 us - 99.00%:   1359.00 us - 99.90%:   5471.00 us - 99.99%:   8831.00 us - max:     12799.00 us</code></pre>
+<span class="nt">---</span> result: success
+┌───────────┬──────────┐
+│ total     │ messages │
+├───────────┼──────────┤
+│ sent      │  1216053 │
+│ blocked   │      845 │
+│ completed │  1216053 │
+│ received  │  1216053 │
+└───────────┴──────────┘
+┌─────────────────┬────────┬────────┬────────┬─────────┬─────────┬─────────┬──────────┐
+│ aggregated <span class="o">(</span>us<span class="o">)</span> │   mean │ 50.00% │ 90.00% │  99.00% │  99.90% │  99.99% │      max │
+├─────────────────┼────────┼────────┼────────┼─────────┼─────────┼─────────┼──────────┤
+│ delay send <span class="nb">time</span> │  35.84 │  20.00 │  55.00 │  116.00 │ 3359.00 │ 5503.00 │  6495.00 │
+│ send <span class="nb">time</span>       │ 147.38 │ 117.00 │ 165.00 │  991.00 │ 4191.00 │ 5695.00 │  7103.00 │
+│ transfer <span class="nb">time</span>   │ 178.48 │ 134.00 │ 188.00 │ 1359.00 │ 5471.00 │ 8831.00 │ 12799.00 │
+└─────────────────┴────────┴────────┴────────┴─────────┴─────────┴─────────┴──────────┘</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -570,8 +616,7 @@ let&#8217;s try by running a load test with ~30% of the max perceived sent rate,
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight nowrap"><code data-lang="bash"><span class="c"># same as in the previous cases</span>
-./artemis perf client <span class="nt">--warmup</span> 20 <span class="nt">--max-pending</span> 100 <span class="nt">--s</span>
-how-latency <span class="nt">--url</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000 <span class="nt">--consumer-url</span> tcp://localhost:61616 <span class="se">\</span>
+./artemis perf client <span class="nt">--warmup</span> 20 <span class="nt">--max-pending</span> 100 <span class="nt">--show-latency</span> <span class="nt">--url</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000 <span class="nt">--consumer-url</span> tcp://localhost:61616 <span class="se">\</span>
 <span class="nt">--producers</span> 3 <span class="nt">--consumers</span> 2 <span class="nt">--num-destinations</span> 10 <span class="nt">--durable</span> <span class="nt">--persistent</span> topic://DURABLE_TOPIC
 <span class="c"># this last part above is new</span></code></pre>
 </div>
@@ -581,7 +626,7 @@ how-latency <span class="nt">--url</span> tcp://localhost:61616?confirmationWind
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight nowrap"><code data-lang="bash">javax.jms.IllegalStateException: Cannot create durable subscription - client ID has not been <span class="nb">set</span></code></pre>
+<pre class="rouge highlight nowrap"><code data-lang="bash">The clientID must be <span class="nb">set </span>on durable subscriptions</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -599,22 +644,34 @@ ClientID still requires users to specify Client ID prefixes with <code>--clientI
 <pre class="rouge highlight nowrap"><code data-lang="bash">./artemis perf client <span class="nt">--warmup</span> 20 <span class="nt">--max-pending</span> 100 <span class="nt">--show-latency</span> <span class="nt">--url</span> tcp://localhost:61616?confirmationWindowSize<span class="o">=</span>20000 <span class="nt">--consumer-url</span> tcp://localhost:61616 <span class="se">\</span>
 <span class="nt">--producers</span> 3 <span class="nt">--consumers</span> 2 <span class="nt">--num-destinations</span> 10 <span class="nt">--durable</span> <span class="nt">--persistent</span> topic://DURABLE_TOPIC <span class="nt">--clientID</span> test_id
 <span class="c"># after few seconds</span>
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:         74842 msg/sec
-<span class="nt">---</span> blocked:       2702 msg/sec
-<span class="nt">---</span> completed:    74641 msg/sec
-<span class="nt">---</span> received:    146412 msg/sec
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:  37366.13 us - 50.00%:  37119.00 us - 90.00%:  46079.00 us - 99.00%:  68095.00 us - 99.90%:  84479.00 us - 99.99%:  94719.00 us - max:     95743.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:  44060.66 us - 50.00%:  43263.00 us - 90.00%:  54527.00 us - 99.00%:  75775.00 us - 99.90%:  87551.00 us - 99.99%:  91135.00 us - max:     91135.00 us
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │        74842 │            2702 │             74641 │           146412 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌───────────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span> │     mean │   50.00% │   90.00% │   99.00% │   99.90% │   99.99% │      max │
+├───────────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┼──────────┤
+│ send ack <span class="nb">time</span> │ 37366.13 │ 37119.00 │ 46079.00 │ 68095.00 │ 84479.00 │ 94719.00 │ 95743.00 │
+│ transfer <span class="nb">time</span> │ 44060.66 │ 43263.00 │ 54527.00 │ 75775.00 │ 87551.00 │ 91135.00 │ 91135.00 │
+└───────────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
 <span class="c"># CTRL + C</span>
 <span class="nt">---</span> SUMMARY
-<span class="nt">---</span> result:              success
-<span class="nt">---</span> total sent:          2377653
-<span class="nt">---</span> total blocked:         80004
-<span class="nt">---</span> total completed:     2377653
-<span class="nt">---</span> total received:      4755306
-<span class="nt">---</span> aggregated send <span class="nb">time</span>:       mean:  39423.69 us - 50.00%:  38911.00 us - 90.00%:  49663.00 us - 99.00%:  66047.00 us - 99.90%:  85503.00 us - 99.99%: 101887.00 us - max:    115711.00 us
-<span class="nt">---</span> aggregated transfer <span class="nb">time</span>:   mean:  46216.99 us - 50.00%:  45311.00 us - 90.00%:  57855.00 us - 99.00%:  78335.00 us - 99.90%:  97791.00 us - 99.99%: 113151.00 us - max:    125439.00 us</code></pre>
+<span class="nt">---</span> result: success
+┌───────────┬──────────┐
+│ total     │ messages │
+├───────────┼──────────┤
+│ sent      │  2377653 │
+│ blocked   │    80004 │
+│ completed │  2377653 │
+│ received  │  4755306 │
+└───────────┴──────────┘
+┌─────────────────┬──────────┬──────────┬──────────┬──────────┬──────────┬───────────┬───────────┐
+│ aggregated <span class="o">(</span>us<span class="o">)</span> │     mean │   50.00% │   90.00% │   99.00% │   99.90% │    99.99% │       max │
+├─────────────────┼──────────┼──────────┼──────────┼──────────┼──────────┼───────────┼───────────┤
+│ send <span class="nb">time</span>       │ 39423.69 │ 38911.00 │ 49663.00 │ 66047.00 │ 85503.00 │ 101887.00 │ 115711.00 │
+│ transfer <span class="nb">time</span>   │ 46216.99 │ 45311.00 │ 57855.00 │ 78335.00 │ 97791.00 │ 113151.00 │ 125439.00 │
+└─────────────────┴──────────┴──────────┴──────────┴──────────┴──────────┴───────────┴───────────┘</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -626,14 +683,18 @@ ClientID still requires users to specify Client ID prefixes with <code>--clientI
 <span class="nt">--producers</span> 3 <span class="nt">--consumers</span> 2 <span class="nt">--num-destinations</span> 10 <span class="nt">--durable</span> <span class="nt">--persistent</span> topic://DURABLE_TOPIC <span class="nt">--clientID</span> test_id <span class="se">\</span>
 <span class="nt">--rate</span> 60000
 <span class="c"># after many seconds while running</span>
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:         55211 msg/sec
-<span class="nt">---</span> blocked:       2134 msg/sec
-<span class="nt">---</span> completed:    54444 msg/sec
-<span class="nt">---</span> received:    111622 msg/sec
-<span class="nt">---</span> send delay <span class="nb">time</span>: mean: 6306710.04 us - 50.00%: 6094847.00 us - 90.00%: 7766015.00 us - 99.00%: 8224767.00 us - 99.90%: 8257535.00 us - 99.99%: 8257535.00 us - max:    8257535.00 us
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:  50072.92 us - 50.00%:  50431.00 us - 90.00%:  57855.00 us - 99.00%:  65023.00 us - 99.90%:  71167.00 us - 99.99%:  71679.00 us - max:     71679.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:  63672.92 us - 50.00%:  65535.00 us - 90.00%:  78847.00 us - 99.00%:  86015.00 us - 99.90%:  90623.00 us - 99.99%:  93183.00 us - max:     94719.00 us
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │        55211 │            2134 │             54444 │           111622 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌─────────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span>   │       mean │     50.00% │     90.00% │     99.00% │     99.90% │     99.99% │        max │
+├─────────────────┼────────────┼────────────┼────────────┼────────────┼────────────┼────────────┼────────────┤
+│ send delay <span class="nb">time</span> │ 6306710.04 │ 6094847.00 │ 7766015.00 │ 8224767.00 │ 8257535.00 │ 8257535.00 │ 8257535.00 │
+│ send ack <span class="nb">time</span>   │   50072.92 │   50431.00 │   57855.00 │   65023.00 │   71167.00 │   71679.00 │   71679.00 │
+│ transfer <span class="nb">time</span>   │   63672.92 │   65535.00 │   78847.00 │   86015.00 │   90623.00 │   93183.00 │   94719.00 │
+└─────────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┘
 <span class="c"># it won't get any better :(</span></code></pre>
 </div>
 </div>
@@ -655,14 +716,18 @@ ClientID still requires users to specify Client ID prefixes with <code>--clientI
 <span class="nt">--producers</span> 3 <span class="nt">--consumers</span> 2 <span class="nt">--num-destinations</span> 10 <span class="nt">--durable</span> <span class="nt">--persistent</span> topic://DURABLE_TOPIC <span class="nt">--clientID</span> test_id <span class="se">\</span>
 <span class="nt">--rate</span> 60000 <span class="nt">--threads</span> 2
 <span class="c"># after few seconds warming up....</span>
-<span class="nt">---</span> warmup <span class="nb">false</span>
-<span class="nt">---</span> sent:         59894 msg/sec
-<span class="nt">---</span> blocked:        694 msg/sec
-<span class="nt">---</span> completed:    58925 msg/sec
-<span class="nt">---</span> received:    114857 msg/sec
-<span class="nt">---</span> send delay <span class="nb">time</span>: mean:   3189.96 us - 50.00%:    277.00 us - 90.00%:  10623.00 us - 99.00%:  35583.00 us - 99.90%:  47871.00 us - 99.99%:  56063.00 us - max:     58367.00 us
-<span class="nt">---</span> send ack <span class="nb">time</span>:   mean:  31500.93 us - 50.00%:  31231.00 us - 90.00%:  48383.00 us - 99.00%:  65535.00 us - 99.90%:  83455.00 us - 99.99%:  95743.00 us - max:     98303.00 us
-<span class="nt">---</span> transfer <span class="nb">time</span>:   mean:  38151.21 us - 50.00%:  37119.00 us - 90.00%:  55807.00 us - 99.00%:  84479.00 us - 99.90%: 104959.00 us - 99.99%: 118271.00 us - max:    121855.00 us</code></pre>
+┌────────┬──────────────┬─────────────────┬───────────────────┬──────────────────┐
+│ warmup │ sent msg/sec │ blocked msg/sec │ completed msg/sec │ received msg/sec │
+├────────┼──────────────┼─────────────────┼───────────────────┼──────────────────┤
+│ <span class="nb">false</span>  │        59894 │             694 │             58925 │           114857 │
+└────────┴──────────────┴─────────────────┴───────────────────┴──────────────────┘
+┌─────────────────┬──────────┬──────────┬──────────┬──────────┬───────────┬───────────┬───────────┐
+│ interval <span class="o">(</span>us<span class="o">)</span>   │     mean │   50.00% │   90.00% │   99.00% │    99.90% │    99.99% │       max │
+├─────────────────┼──────────┼──────────┼──────────┼──────────┼───────────┼───────────┼───────────┤
+│ send delay <span class="nb">time</span> │  3189.96 │   277.00 │ 10623.00 │ 35583.00 │  47871.00 │  56063.00 │  58367.00 │
+│ send ack <span class="nb">time</span>   │ 31500.93 │ 31231.00 │ 48383.00 │ 65535.00 │  83455.00 │  95743.00 │  98303.00 │
+│ transfer <span class="nb">time</span>   │ 38151.21 │ 37119.00 │ 55807.00 │ 84479.00 │ 104959.00 │ 118271.00 │ 121855.00 │
+└─────────────────┴──────────┴──────────┴──────────┴──────────┴───────────┴───────────┴───────────┘</code></pre>
 </div>
 </div>
 <div class="paragraph">

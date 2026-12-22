@@ -34,7 +34,7 @@
 <div id="header">
 <h1>High Availability and Failover</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#terminology">1. Terminology</a>
 <ul class="sectlevel2">
@@ -63,6 +63,7 @@
 <li><a href="#scale-down-with-groups">4.1. Scale Down with groups</a></li>
 <li><a href="#scale-down-and-backups">4.2. Scale Down and Backups</a></li>
 <li><a href="#scale-down-and-clients">4.3. Scale Down and Clients</a></li>
+<li><a href="#safe-procedure-to-stop-a-scale-down-server">4.4. Safe Procedure to Stop a Scale Down Server</a></li>
 </ul>
 </li>
 <li><a href="#client-failover">5. Client Failover</a>
@@ -422,6 +423,12 @@ This can be safely ignored.</p>
 <p>When using replication, the primary and the backup servers do not share the same data directories.
 All data synchronization is done over the network.
 Therefore, all (durable) data received by the primary server will be duplicated to the backup.</p>
+</div>
+<div class="paragraph">
+<p>This duplication is synchronous with respect to the client.
+A durable message is not acknowledged to the sending client until it has been written to the primary&#8217;s journal <strong>and</strong> the backup has confirmed that it received the corresponding data.
+The same applies to other durable journal operations (e.g. transaction commits).
+This guarantees that any durable data acknowledged to a client is already present on both the primary and the backup, and will therefore survive a failover.</p>
 </div>
 <div class="paragraph">
 <p>Note that upon start-up the backup server will first need to synchronize all existing data from the primary server before becoming capable of replacing the primary server should it fail.
@@ -828,7 +835,59 @@ Default is <code>org.apache.activemq.artemis.lockmanager.zookeeper.CuratorDistri
 </div>
 </div>
 <div class="sect3">
-<h4 id="apache-zookeeper-integration"><a class="anchor" href="#apache-zookeeper-integration"></a><a class="link" href="#apache-zookeeper-integration">2.2.3. Apache ZooKeeper Integration</a></h4>
+<h4 id="rolling-upgrade"><a class="anchor" href="#rolling-upgrade"></a><a class="link" href="#rolling-upgrade">2.2.3. Rolling Upgrade</a></h4>
+<div class="paragraph">
+<p>If you need to upgrade the broker version in a journal replication setup, follow this procedure to avoid downtime:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Stop the backup server</strong>, upgrade it to the new version, and start it.
+At this point the backup will synchronize with the primary server.</p>
+</li>
+<li>
+<p><strong>Wait for synchronization to complete</strong>.
+The backup must be fully synchronized with the primary before proceeding.</p>
+</li>
+<li>
+<p><strong>Stop the primary server</strong>, upgrade it to the new version, and start it.
+The upgraded primary will now synchronize with the backup and then fail back to become active again.</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This procedure ensures continuous availability during the upgrade process.
+The backup takes over when the primary is stopped for upgrade, and then the primary resumes its active role after synchronization is complete.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Always upgrade the backup server first.
+Upgrading the primary first could result in compatibility issues or data synchronization problems.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="apache-zookeeper-integration"><a class="anchor" href="#apache-zookeeper-integration"></a><a class="link" href="#apache-zookeeper-integration">2.2.4. Apache ZooKeeper Integration</a></h4>
 <div class="paragraph">
 <p>The default pluggable lock manager implementation uses <a href="https://curator.apache.org/">Apache Curator</a> to integrate with <a href="https://zookeeper.apache.org/">Apache ZooKeeper</a>.</p>
 </div>
@@ -955,7 +1014,7 @@ The passive broker can activate after <code>session-ms</code> expires or if the 
 </div>
 </div>
 <div class="sect3">
-<h4 id="competing-primary-brokers"><a class="anchor" href="#competing-primary-brokers"></a><a class="link" href="#competing-primary-brokers">2.2.4. Competing Primary Brokers</a></h4>
+<h4 id="competing-primary-brokers"><a class="anchor" href="#competing-primary-brokers"></a><a class="link" href="#competing-primary-brokers">2.2.5. Competing Primary Brokers</a></h4>
 <div class="paragraph">
 <p>When delegating quorum to pluggable implementation roles of primary &amp; backup are less important.
 It is possible to have two brokers <em>compete</em> for activation with the winner activating as primary and the loser taking the backup role.
@@ -1207,6 +1266,19 @@ The use case is when the backup has failed over.</p>
 </div>
 <div class="sect3">
 <h4 id="colocated-backup-servers"><a class="anchor" href="#colocated-backup-servers"></a><a class="link" href="#colocated-backup-servers">3.3.3. Colocated Backup Servers</a></h4>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+Colocated Backup Servers is a deprecated configuration and will be removed in a future release.
+Users are encouraged to relocate colocated backups to a dedicated JVM.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>It is also possible when running standalone to colocate backup servers in the same JVM as another primary server.
 Primary Servers can be configured to request another primary server in the cluster to start a backup server in the same JVM either using shared store or replication.
@@ -1465,6 +1537,58 @@ A typical configuration would look like:</p>
 At this point the client will reconnect however this will only succeed once the server has completed the scaledown process.
 This is to ensure that any state such as queues or transactions are there for the client when it reconnects.
 The normal reconnect settings apply when the client is reconnecting so these should be high enough to deal with the time needed to scale down.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="safe-procedure-to-stop-a-scale-down-server"><a class="anchor" href="#safe-procedure-to-stop-a-scale-down-server"></a><a class="link" href="#safe-procedure-to-stop-a-scale-down-server">4.4. Safe Procedure to Stop a Scale Down Server</a></h3>
+<div class="paragraph">
+<p>Scale down is intended for a server that is permanently leaving the cluster.
+A server configured to scale down will always try to move its messages and transaction state to another server when it is stopped, so it should not be used for a temporary stop such as a restart for maintenance.
+If a scale down server must be stopped, e.g. when a cluster is being shrunk, the following procedure avoids losing messages or leaving them stranded:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Verify that the cluster is healthy before stopping the server.</strong>
+Every server that remains in the cluster must be started and the topology must have converged, i.e. each remaining server must see all the other remaining servers.
+This must be checked using both the <code>listNetworkTopology</code> operation on the broker and the <code>getNodes</code> operation on the <a href="clusters.html#configuring-cluster-connections">cluster connection</a> management resource.
+Stopping a server while the topology is still changing, for example right after another server was started or stopped, may leave the scaling down server without a valid target or with a stale view of the cluster.</p>
+</li>
+<li>
+<p><strong>Stop the server in a graceful way</strong> (e.g. using <code>artemis stop</code> or the management API).
+Do not kill the process (e.g. using <code>SIGKILL</code> or <code>kill -9</code>), because scale down only deals with a server being stopped and not with a server crash.</p>
+</li>
+<li>
+<p><strong>Wait for the server process to exit.</strong>
+The server is only done when scale down has completed and the process has terminated.
+The time needed grows with the number of messages in the queues, so allow a generous timeout, and make sure client reconnect settings are high enough as described in <a href="#scale-down-and-clients">Scale Down and Clients</a>.
+Check that the server exited without errors; a non-zero exit code means that scale down may not have completed.</p>
+</li>
+<li>
+<p><strong>Wait for the remaining servers to drop the stopped server from their topology.</strong>
+Each remaining server should no longer list the stopped server in both <code>listNetworkTopology</code> and <code>getNodes</code> before any further topology change, such as scaling down another server, is made.
+Stopping several servers one after another without waiting for this step may cause a server to scale down to a node that is itself about to leave.</p>
+</li>
+<li>
+<p><strong>Verify that no messages are left behind.</strong>
+When the procedure is complete, the store-and-forward queues on the remaining servers should drain and the messages of the stopped server should be available on the remaining servers.</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Servers must be stopped one at a time.
+Wait for the whole procedure to complete before starting it again for the next server.</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>

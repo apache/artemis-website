@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Configuration Reference</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#broker-configuration">1. Broker Configuration</a>
 <ul class="sectlevel2">
@@ -513,17 +513,17 @@ It works in conjunction with global-max-size, being watever value hits its maxim
 <td class="tableblock halign-left valign-top"><p class="tableblock">20000</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#configuring-jmx">jmx-domain</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#management-configuration">jmx-domain</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the JMX domain used to registered MBeans in the MBeanServer.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.activemq</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#configuring-jmx">jmx-use-broker-name</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#management-configuration">jmx-use-broker-name</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">whether or not to use the broker name in the JMX properties.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#configuring-jmx">jmx-management-enabled</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#management-configuration">jmx-management-enabled</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">true means that the management API is available via JMX.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
 </tr>
@@ -653,7 +653,7 @@ The system will create as many files as needed however when reclaiming files it 
 <td class="tableblock halign-left valign-top"><p class="tableblock">n/a</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#configuring-management">management-address</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="management.html#configuring-message-management">management-address</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the name of the management address to send management messages to.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>activemq.management</code></p></td>
 </tr>
@@ -968,9 +968,9 @@ In most cases this should be set to '1'.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a id="view-permission-method-match-pattern"></a> view-permission-method-match-pattern</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">parameter to configure the regular expression pattern to match <a href="management.html#fine-grained-rbac-on-management-messages">management</a> or <a href="management.html#jmx-authorization-in-broker-xml">JMX</a> operations that require the 'view' permission
+<td class="tableblock halign-left valign-top"><p class="tableblock">parameter to configure the regular expression pattern to match <a href="management.html#fine-grained-rbac-on-management-messages">management</a> or <a href="management.html#configuring-rbac-in-broker-xml">JMX</a> operations that require the 'view' permission
 in your security-settings.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>^(get|is|count|list|browse|query).*$</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>^(get|is|count|list|browse|query|canInvoke).*$</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a id="management-message-rbac"></a> management-message-rbac</p></td>
@@ -979,7 +979,7 @@ in your security-settings.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a id="management-rbac-prefix"></a> management-rbac-prefix</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">parameter to configure the prefix for security-settings match addresses to control RBAC on <a href="management.html#jmx-authorization-in-broker-xml">JMX MBean operations</a> and optionally on <a href="management.html#fine-grained-rbac-on-management-messages">management messages</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">parameter to configure the prefix for security-settings match addresses to control RBAC on <a href="management.html#configuring-rbac-in-broker-xml">JMX MBean operations</a> and optionally on <a href="management.html#fine-grained-rbac-on-management-messages">management messages</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">mops (shorthand for management operations)</p></td>
 </tr>
 <tr>
@@ -1192,6 +1192,11 @@ see <code>default-last-value-queue</code> instead</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="clusters.html#clusters">redistribution-delay</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Timeout before redistributing values after no consumers</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="clusters.html#clusters">preserve-delivery-count-on-redistribution</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the delivery count is preserved when a message is redistributed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="address-model.html#address-model">send-to-dla-on-no-route</a></p></td>
@@ -1638,6 +1643,21 @@ Default=2000.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="clusters.html#clusters">notification-attempts</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">how many times this cluster connection will notify the cluster of its existence right after joining the cluster</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="clusters.html#clusters">scale-down-reaper-period</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">how often (in milliseconds) the store-and-forward reaper reclaims orphaned store-and-forward queues left by a scaled-down or departed node; <code>&#8656; 0</code> disables it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="clusters.html#clusters">scale-down-reaper-grace-ticks</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the number of consecutive reaper runs an orphaned store-and-forward queue must stay idle before it is reclaimed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="clusters.html#clusters">scale-down-reaper-max-attempts</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">maximum number of reaping attempts for an orphaned store-and-forward queue before the reaper gives up and retains the queue (it is not deleted); <code>&#8656; 0</code> means unlimited</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
 </tr>
 </tbody>
 </table>

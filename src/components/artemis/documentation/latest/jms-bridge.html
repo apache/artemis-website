@@ -33,18 +33,19 @@
 <div id="header">
 <h1>The JMS Bridge</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#jms-bridge-parameters">1. JMS Bridge Parameters</a></li>
 <li><a href="#source-and-target-connection-factories">2. Source and Target Connection Factories</a></li>
 <li><a href="#source-and-target-destination-factories">3. Source and Target Destination Factories</a></li>
-<li><a href="#quality-of-service">4. Quality Of Service</a>
+<li><a href="#skipped-message-properties">4. Skipped Message Properties</a></li>
+<li><a href="#quality-of-service">5. Quality Of Service</a>
 <ul class="sectlevel2">
-<li><a href="#at_most_once">4.1. AT_MOST_ONCE</a></li>
-<li><a href="#duplicates_ok">4.2. DUPLICATES_OK</a></li>
-<li><a href="#once_and_only_once">4.3. ONCE_AND_ONLY_ONCE</a></li>
-<li><a href="#time-outs-and-the-jms-bridge">4.4. Time outs and the JMS bridge</a></li>
-<li><a href="#examples">4.5. Examples</a></li>
+<li><a href="#at_most_once">5.1. AT_MOST_ONCE</a></li>
+<li><a href="#duplicates_ok">5.2. DUPLICATES_OK</a></li>
+<li><a href="#once_and_only_once">5.3. ONCE_AND_ONLY_ONCE</a></li>
+<li><a href="#time-outs-and-the-jms-bridge">5.4. Time outs and the JMS bridge</a></li>
+<li><a href="#examples">5.5. Examples</a></li>
 </ul>
 </li>
 </ul>
@@ -276,6 +277,9 @@ This enables a distributed request-response pattern to be used</p>
 </tr>
 </table>
 </div>
+<div class="paragraph">
+<p>See also <a href="#skipped-message-properties">Skipped Message Properties</a> for details about a problem which can arise when using <code>true</code> here.</p>
+</div>
 </li>
 <li>
 <p>MBean Server</p>
@@ -325,13 +329,43 @@ This can easily be done by implementing the interface <code>org.apache.activemq.
 </div>
 </div>
 <div class="sect1">
-<h2 id="quality-of-service"><a class="anchor" href="#quality-of-service"></a><a class="link" href="#quality-of-service">4. Quality Of Service</a></h2>
+<h2 id="skipped-message-properties"><a class="anchor" href="#skipped-message-properties"></a><a class="link" href="#skipped-message-properties">4. Skipped Message Properties</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When Add MessageID In Header is <code>true</code> the bridge copies the properties of each source message onto the message it sends to the target.
+It does this through the JMS API, which means a property whose name is not a valid Java identifier cannot be copied.
+A property whose name is not a valid Java identifier can exist on a message that was sent via a protocol or an API that doesn&#8217;t have the same property name restrictions as JMS (e.g. MQTT, AMQP, etc.).</p>
+</div>
+<div class="paragraph">
+<p>By default, the bridge will fail to send such a message.
+However, this behavior can be changed using the Skip Invalid Property parameter.
+When <code>true</code>, rather than failing the message, the bridge skips any property it cannot set and forwards the message with its remaining properties intact.
+Each skipped property is logged:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">AMQ344003: JMS bridge &lt;bridge-name&gt; skipping property &lt;property-name&gt; which it failed to set: ...</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In many circumstances the same property name appears on every message a bridge handles, so this is logged at <code>WARN</code> only the first time the bridge encounters that name.
+Later occurrences of an already-reported name are logged at <code>DEBUG</code> instead to keep the log readable.
+Enable <code>DEBUG</code> logging on <code>org.apache.activemq.artemis.jms.bridge.impl.JMSBridgeImpl</code> to see every occurrence.</p>
+</div>
+<div class="paragraph">
+<p>A bridge will report at most 100 distinct property names per run.
+Beyond that, skipped properties are only logged at <code>DEBUG</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="quality-of-service"><a class="anchor" href="#quality-of-service"></a><a class="link" href="#quality-of-service">5. Quality Of Service</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The quality of service modes used by the bridge are described here in more detail.</p>
 </div>
 <div class="sect2">
-<h3 id="at_most_once"><a class="anchor" href="#at_most_once"></a><a class="link" href="#at_most_once">4.1. AT_MOST_ONCE</a></h3>
+<h3 id="at_most_once"><a class="anchor" href="#at_most_once"></a><a class="link" href="#at_most_once">5.1. AT_MOST_ONCE</a></h3>
 <div class="paragraph">
 <p>With this QoS mode messages will reach the destination from the source at most once.
 The messages are consumed from the source and acknowledged before sending to the destination.
@@ -343,7 +377,7 @@ Hence, delivery will occur at most once.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="duplicates_ok"><a class="anchor" href="#duplicates_ok"></a><a class="link" href="#duplicates_ok">4.2. DUPLICATES_OK</a></h3>
+<h3 id="duplicates_ok"><a class="anchor" href="#duplicates_ok"></a><a class="link" href="#duplicates_ok">5.2. DUPLICATES_OK</a></h3>
 <div class="paragraph">
 <p>With this QoS mode, the messages are consumed from the source and then acknowledged after they have been successfully sent to the destination.
 Therefore there is a possibility that if failure occurs after sending to the destination but before acknowledging them, they could be sent again when the system recovers.
@@ -354,7 +388,7 @@ i.e. the destination might receive duplicates after a failure.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="once_and_only_once"><a class="anchor" href="#once_and_only_once"></a><a class="link" href="#once_and_only_once">4.3. ONCE_AND_ONLY_ONCE</a></h3>
+<h3 id="once_and_only_once"><a class="anchor" href="#once_and_only_once"></a><a class="link" href="#once_and_only_once">5.3. ONCE_AND_ONLY_ONCE</a></h3>
 <div class="paragraph">
 <p>This QoS mode ensures messages will reach the destination from the source once and only once.
 (Sometimes this mode is known as "exactly once").
@@ -384,7 +418,7 @@ The cache would only be valid for a certain period of time so this approach is n
 </div>
 </div>
 <div class="sect2">
-<h3 id="time-outs-and-the-jms-bridge"><a class="anchor" href="#time-outs-and-the-jms-bridge"></a><a class="link" href="#time-outs-and-the-jms-bridge">4.4. Time outs and the JMS bridge</a></h3>
+<h3 id="time-outs-and-the-jms-bridge"><a class="anchor" href="#time-outs-and-the-jms-bridge"></a><a class="link" href="#time-outs-and-the-jms-bridge">5.4. Time outs and the JMS bridge</a></h3>
 <div class="paragraph">
 <p>There is a possibility that the target or source server will not be available at some point in time.
 If this occurs then the bridge will try <code>Max Retries</code> to reconnect every <code>Failure Retry Interval</code> milliseconds as specified in the JMS Bridge definition.</p>
@@ -394,7 +428,7 @@ If this occurs then the bridge will try <code>Max Retries</code> to reconnect ev
 </div>
 </div>
 <div class="sect2">
-<h3 id="examples"><a class="anchor" href="#examples"></a><a class="link" href="#examples">4.5. Examples</a></h3>
+<h3 id="examples"><a class="anchor" href="#examples"></a><a class="link" href="#examples">5.5. Examples</a></h3>
 <div class="paragraph">
 <p>Please see <a href="examples.html#jms-bridge">JMS Bridge Example</a> which shows how to programmatically instantiate and configure a JMS Bridge to send messages to the source destination and consume them from the target destination between two standalone brokers.</p>
 </div>
