@@ -34,7 +34,7 @@
 <div id="header">
 <h1>STOMP</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#limitations">1. Limitations</a>
 <ul class="sectlevel2">
@@ -59,7 +59,11 @@
 </ul>
 </li>
 <li><a href="#durable-subscriptions">8. Durable Subscriptions</a></li>
-<li><a href="#handling-of-large-messages-with-stomp">9. Handling of Large Messages with STOMP</a></li>
+<li><a href="#handling-of-large-messages-with-stomp">9. Handling of Large Messages with STOMP</a>
+<ul class="sectlevel2">
+<li><a href="#limiting-the-size-of-a-stomp-frame">9.1. Limiting the Size of a STOMP Frame</a></li>
+</ul>
+</li>
 <li><a href="#websockets">10. WebSockets</a></li>
 <li><a href="#flow-control">11. Flow Control</a></li>
 </ul>
@@ -405,7 +409,7 @@ For example, if you wanted to configure a durable subscription on the address <c
 <h2 id="handling-of-large-messages-with-stomp"><a class="anchor" href="#handling-of-large-messages-with-stomp"></a><a class="link" href="#handling-of-large-messages-with-stomp">9. Handling of Large Messages with STOMP</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>STOMP clients may send very large frame bodies which can exceed the size of the broker&#8217;s internal buffer, causing unexpected errors.
+<p>STOMP clients may send very large frame bodies which can exceed the size of the broker&#8217;s internal journal buffer, causing unexpected errors.
 To prevent this situation from happening, the broker provides a STOMP configuration attribute <code>stompMinLargeMessageSize</code>.
 This attribute can be configured inside a stomp acceptor, as a parameter.
 For example:</p>
@@ -424,6 +428,79 @@ When a large message is delivered to a STOMP consumer, the broker will automatic
 <div class="paragraph">
 <p>If a large message is compressed, the server will uncompressed it before sending it to stomp clients.
 The default value of <code>stompMinLargeMessageSize</code> is the same as the default value of <a href="large-messages.html#configuring-the-core-client">minLargeMessageSize</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="limiting-the-size-of-a-stomp-frame"><a class="anchor" href="#limiting-the-size-of-a-stomp-frame"></a><a class="link" href="#limiting-the-size-of-a-stomp-frame">9.1. Limiting the Size of a STOMP Frame</a></h3>
+<div class="paragraph">
+<p>As a STOMP frame arrives from the network it&#8217;s accumulated, byte by byte, in an internal per-connection buffer until the broker has received the whole thing (headers and body).
+The broker applies limits on how large this buffer is allowed to grow before and after connection establishment:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">stompInitialMaxFrameSize</dt>
+<dd>
+<p>Applies to <code>CONNECT</code> and <code>STOMP</code> frames, before the client is fully connected and potentially authenticated.
+Defaults to <code>4096</code> (i.e. 4KiB).</p>
+</dd>
+<dt class="hdlist1">stompMaxFrameSize</dt>
+<dd>
+<p>Applies after the STOMP connection has been fully established and potentially authenticated, allowing larger payloads in <code>MESSAGE</code> and <code>SEND</code> frames.
+Defaults to <code>1048576</code> (i.e. 1MiB).</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>Both must be greater than <code>0</code> and no greater than <code>1073741824</code> (i.e. 1GiB).
+A value outside that range is rejected.</p>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;acceptor</span> <span class="na">name=</span><span class="s">"stomp-acceptor"</span><span class="nt">&gt;</span>tcp://localhost:61613?protocols=STOMP;stompInitialMaxFrameSize=65536;stompMaxFrameSize=1048576<span class="nt">&lt;/acceptor&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If a single frame exceeds the applicable limit the broker sends an <code>ERROR</code> frame to the client (where possible) and closes the connection.</p>
+</div>
+<div class="sect3">
+<h4 id="content-length-header-validation"><a class="anchor" href="#content-length-header-validation"></a><a class="link" href="#content-length-header-validation">9.1.1. Content-Length Header Validation</a></h4>
+<div class="paragraph">
+<p>When a STOMP frame includes a <code>content-length</code> header, the broker validates.
+If it exceeds <code>stompMaxFrameSize</code>, the connection is closed immediately, before any body data is read.
+This validation occurs during frame header parsing, so oversized declarations are caught as early as possible, minimizing broker resource consumption.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="frame-size-vs-message-size"><a class="anchor" href="#frame-size-vs-message-size"></a><a class="link" href="#frame-size-vs-message-size">9.1.2. Frame Size vs. Message Size</a></h4>
+<div class="paragraph">
+<p>The frame size limits are easy to confuse with <code>stompMinLargeMessageSize</code>, since all three relate to frame/message sizes but apply at different points:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>stompInitialMaxFrameSize</code> applies <strong>while</strong> a pre-auth <code>CONNECT</code>/<code>STOMP</code> frame is being assembled off the wire.
+It&#8217;s a hard ceiling on how much data the broker will buffer for these control frames; anything over that limit is rejected outright.</p>
+</li>
+<li>
+<p><code>stompMaxFrameSize</code> applies <strong>while</strong> authenticated data frames (<code>SEND</code>, <code>MESSAGE</code>) are being assembled off the wire.
+It&#8217;s a hard ceiling on how much data the broker will buffer for these frames; anything over that limit is rejected outright.</p>
+</li>
+<li>
+<p><code>stompMinLargeMessageSize</code> only comes into play <strong>after</strong> a frame has been decoded in full off the wire.
+It controls how the broker stores an already-decoded message (as a normal in-memory message, or, once the body is large enough, as a large message on disk).
+It never rejects anything based on size.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Keep in mind, if <code>stompMaxFrameSize</code> is lower than <code>stompMinLargeMessageSize</code> then no frame can ever grow large enough to be handled as a large message.</p>
+</div>
+<div class="paragraph">
+<p><code>stompMaxFrameSize</code> should also not be confused with the <code>webSocketMaxFramePayloadLength</code> parameter described in the <a href="#websockets">following section</a>, which limits the size of a single <em>WebSocket</em> frame rather than a whole <em>STOMP</em> frame.</p>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -456,6 +533,11 @@ The client must also support per-message deflate and request it via the standard
 By default the broker will accept frames with a payload length of 65,536.
 If the client needs to send payloads longer than this in a single frame this length can be adjusted by using the <code>webSocketMaxFramePayloadLength</code> URL parameter on the acceptor.
 In previous version this was configured via the similarly named <code>stompMaxFramePayloadLength</code> acceptor URL parameter.</p>
+</div>
+<div class="paragraph">
+<p><code>webSocketMaxFramePayloadLength</code> bounds a single <em>WebSocket</em> frame, i.e. one chunk of the underlying WebSocket transport, not the STOMP frame carried inside it.
+This is a different, lower-level concern than the <code>stompMaxFrameSize</code> parameter described in <a href="#limiting-the-size-of-a-stomp-frame">Limiting the Size of a STOMP Frame</a>, which bounds the fully assembled STOMP frame regardless of how many WebSocket frames (or TCP packets) it took to deliver it.
+Most STOMP-over-WebSocket client libraries send an entire STOMP frame as a single WebSocket frame, so in practice <code>webSocketMaxFramePayloadLength</code> is often the limit that a browser-based client hits first; <code>stompMaxFrameSize</code> still applies underneath it as the broker-wide backstop for every STOMP acceptor, WebSocket or not.</p>
 </div>
 <div class="paragraph">
 <p>Web Socket frames can be encoded as either <a href="https://datatracker.ietf.org/doc/html/rfc6455#section-11.8">binary or text</a>.

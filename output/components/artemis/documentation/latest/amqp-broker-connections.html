@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Broker Connections</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#amqp-server-connections">1. AMQP Server Connections</a></li>
 <li><a href="#amqp-server-connection-operations">2. AMQP Server Connection Operations</a></li>
@@ -598,6 +598,18 @@ Message acknowledgements received on DC2 will be automatically related back to D
 <div class="sect1">
 <h2 id="senders-and-receivers"><a class="anchor" href="#senders-and-receivers"></a><a class="link" href="#senders-and-receivers">6. Senders and Receivers</a></h2>
 <div class="sectionbody">
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+AMQP Senders and Receivers are deprecated and this configuration will be removed in a future release, users are advised to migrate to the newer AMQP bridging configuration described later in this document.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>It is possible to connect a broker to another AMQP endpoint simply by creating a <code>sender</code> or <code>receiver</code> element.</p>
 </div>
@@ -717,6 +729,18 @@ This creates an infinite loop of sends and receives.
 <div class="sect1">
 <h2 id="peers"><a class="anchor" href="#peers"></a><a class="link" href="#peers">7. Peers</a></h2>
 <div class="sectionbody">
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+AMQP Peer functionality is deprecated and will be removed in a future broker release.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>The broker can be configured as a peer which connects to the <a href="https://qpid.apache.org/components/dispatch-router/">Apache Qpid Dispatch Router</a> and instructs it that the broker will act as a store-and-forward queue for a given AMQP waypoint address configured on the router.
 In this scenario, clients connect to a router to send and receive messages using a waypointed address, and the router routes these messages to or from the queue on the broker.</p>

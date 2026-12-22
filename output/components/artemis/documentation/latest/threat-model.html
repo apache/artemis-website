@@ -33,7 +33,7 @@
 <div id="header">
 <h1>Threat Model</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#scope-and-intended-use">1. Scope and Intended Use</a>
 <ul class="sectlevel2">
@@ -49,6 +49,7 @@
 <li><a href="#use-cases-artemis-does-not-support">2.1. Use cases Artemis does not support</a></li>
 <li><a href="#threats-artemis-does-not-attempt-to-defend-against">2.2. Threats Artemis does not attempt to defend against</a></li>
 <li><a href="#code-that-ships-but-is-not-covered-by-this-model">2.3. Code that ships but is not covered by this model</a></li>
+<li><a href="#management-interfaces-not-covered">2.4. Management interfaces not covered</a></li>
 </ul>
 </li>
 <li><a href="#trust-boundaries-and-data-flow">3. Trust Boundaries and Data Flow</a>
@@ -156,7 +157,7 @@ A security report against project version <em>N</em> is triaged against the mode
 <p><strong>Messaging</strong> — send and consume messages via supported messaging protocols</p>
 </li>
 <li>
-<p><strong>Management</strong> — invoke management operations via web console, JMX, Jolokia HTTP, or management messages</p>
+<p><strong>Management</strong> — invoke management operations via web console, Jolokia HTTP, or management messages</p>
 </li>
 </ul>
 </div>
@@ -205,8 +206,8 @@ This is not a "client" actor because there is no network call; the operator inte
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Management APIs</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">JMX MBeans, Jolokia HTTP, Management messages</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Yes — network (JMX/HTTP), local JMX</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jolokia HTTP, Management messages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes — network (HTTP)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Yes</strong></p></td>
 </tr>
 <tr>
@@ -271,6 +272,18 @@ This is not a "client" actor because there is no network call; the operator inte
 </ul>
 </div>
 </div>
+<div class="sect2">
+<h3 id="management-interfaces-not-covered"><a class="anchor" href="#management-interfaces-not-covered"></a><a class="link" href="#management-interfaces-not-covered">2.4. Management interfaces not covered</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>JMX connections</strong> to the broker&#8217;s MBean server are out of scope, whether they originate from another host or from <code>localhost</code>.
+Findings against JMX reachability, authentication, or the underlying RMI transport are triaged as <code>OUT-OF-SCOPE</code>.
+Operators requiring remote management should use Jolokia HTTP, the web console, or management messages, which are covered by this threat model.</p>
+</li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -290,7 +303,7 @@ AMQP, MQTT, and STOMP support WebSocket as a transport.
 Beyond these specific upgrade/transport paths, protocol switching is not allowed.</p>
 </li>
 <li>
-<p><strong>Management interfaces</strong> (JMX, Jolokia HTTP, management messages) from management clients</p>
+<p><strong>Management interfaces</strong> (Jolokia HTTP, management messages) from management clients.</p>
 </li>
 <li>
 <p><strong>Filesystem reads</strong> (configuration files, journal replay, paged messages) by operator or broker process</p>
@@ -494,7 +507,7 @@ However, the attacker can still establish network connections and send protocol 
 Can attempt privilege escalation via protocol exploits or misuse of broker features.</p>
 </li>
 <li>
-<p><strong>Authenticated management client (low-privilege):</strong> Has valid credentials but limited authorization; connects via web console, JMX, Jolokia HTTP, or management messages.
+<p><strong>Authenticated management client (low-privilege):</strong> Has valid credentials but limited authorization; connects via web console, Jolokia HTTP, or management messages.
 Can potentially read broker state and metrics, enumerate queues, addresses, connections, and consumers, view message counts, etc.; monitor broker performance.
 Can attempt to exploit management API vulnerabilities to gain elevated privileges; denial of service via management interface abuse.</p>
 </li>
@@ -627,7 +640,7 @@ Among other things, the instance directory includes all configuration, message d
 For example, an attacker who can write to <code>broker.xml</code> can reconfigure <code>security-settings</code> and bypass all authorization.</p>
 </li>
 <li>
-<p><strong>Restrict management interface access:</strong> JMX is not exposed on the network by default whereas Jolokia HTTP and the web console are exposed on localhost by default.
+<p><strong>Restrict management interface access:</strong> Jolokia HTTP and the web console are exposed on localhost by default.
 Ensure authentication and TLS are enabled; prefer localhost-only binding for management interfaces exposed to untrusted networks.</p>
 </li>
 <li>

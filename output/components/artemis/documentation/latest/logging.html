@@ -34,13 +34,21 @@
 <div id="header">
 <h1>Logging</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
-<li><a href="#configuring-a-specific-level-for-a-logger">1. Configuring a Specific Level for a Logger</a></li>
-<li><a href="#configuration-reload">2. Configuration Reload</a></li>
-<li><a href="#logging-in-a-client-application">3. Logging in a client application</a></li>
-<li><a href="#configuring-broker-audit-logging">4. Configuring Broker Audit Logging</a></li>
-<li><a href="#more-on-log4j2-configuration">5. More on Log4J2 configuration:</a></li>
+<li><a href="#log-codes">1. Log Codes</a></li>
+<li><a href="#configuring-a-specific-level-for-a-logger">2. Configuring a Specific Level for a Logger</a></li>
+<li><a href="#suppressing-a-specific-log-code">3. Suppressing a Specific Log Code</a>
+<ul class="sectlevel2">
+<li><a href="#choosing-where-to-attach-the-filter">3.1. Choosing Where to Attach the Filter</a></li>
+<li><a href="#what-the-filter-matches">3.2. What the Filter Matches</a></li>
+<li><a href="#why-not-regexfilter">3.3. Why Not RegexFilter?</a></li>
+</ul>
+</li>
+<li><a href="#configuration-reload">4. Configuration Reload</a></li>
+<li><a href="#logging-in-a-client-application">5. Logging in a client application</a></li>
+<li><a href="#configuring-broker-audit-logging">6. Configuring Broker Audit Logging</a></li>
+<li><a href="#more-on-log4j2-configuration">7. More on Log4J2 configuration:</a></li>
 </ul>
 </div>
 </div>
@@ -49,7 +57,12 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>Apache Artemis uses the <a href="https://www.slf4j.org/">SLF4J</a> logging facade for logging, with the broker assembly providing <a href="https://logging.apache.org/log4j/2.x/manual/">Log4J 2</a> as the logging implementation.
-When the broker is started by executing the <code>run</code> command, this is configurable via the <code>log4j2.properties</code> file found in the broker instance <code>etc</code> directory, which is configured by default to log to both the console and to a file. For the other CLI commands, this is configurable via the <code>log4j2-utility.properties</code> file found in the broker instance <code>etc</code> directory, which is configured by default to log only errors to the console (in addition to the usual command output).</p>
+Logging is configured by a properties file in the broker instance <code>etc</code> directory.
+Which file is used depends on how the broker is invoked.
+The <code>run</code> command uses <code>log4j2.properties</code>.
+By default it logs to both the console and a file.
+Every other CLI command uses <code>log4j2-utility.properties</code>.
+By default that logs only errors to the console, alongside the usual command output.</p>
 </div>
 <div class="paragraph">
 <p>There are a handful of general loggers available:</p>
@@ -110,7 +123,33 @@ Disabled by default</p></td>
 </div>
 </div>
 <div class="sect1">
-<h2 id="configuring-a-specific-level-for-a-logger"><a class="anchor" href="#configuring-a-specific-level-for-a-logger"></a><a class="link" href="#configuring-a-specific-level-for-a-logger">1. Configuring a Specific Level for a Logger</a></h2>
+<h2 id="log-codes"><a class="anchor" href="#log-codes"></a><a class="link" href="#log-codes">1. Log Codes</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Log entries written at <code>INFO</code> level and above carry a special code.
+This code is always the first thing in the message and is separated from the text by a colon:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">2026-02-19 09:53:23,462 INFO  [org.apache.activemq.artemis.core.server] AMQ221043: Protocol module found: [artemis-server]. Adding protocol support for: CORE</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A code is the <code>AMQ</code> prefix followed by a number, here <code>AMQ221043</code>.</p>
+</div>
+<div class="paragraph">
+<p>The code is a contract.
+The text of a message may be reworded, corrected, or given more detail in a later release, but its code will not change.
+That makes the code, rather than the wording, the thing to match on.
+Monitoring and log analysis tools can key off a code without having to care how the message happens to be phrased, and administrators get a stable handle on the individual entries they want to treat specially.</p>
+</div>
+<div class="paragraph">
+<p>To suppress a particular code in your logging configuration see <a href="#suppressing-a-specific-log-code">Suppressing a Specific Log Code</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="configuring-a-specific-level-for-a-logger"><a class="anchor" href="#configuring-a-specific-level-for-a-logger"></a><a class="link" href="#configuring-a-specific-level-for-a-logger">2. Configuring a Specific Level for a Logger</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Sometimes it is necessary to get more detailed logs from a particular logger.
@@ -129,7 +168,116 @@ logger.my_logger_ref.level=TRACE</pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="configuration-reload"><a class="anchor" href="#configuration-reload"></a><a class="link" href="#configuration-reload">2. Configuration Reload</a></h2>
+<h2 id="suppressing-a-specific-log-code"><a class="anchor" href="#suppressing-a-specific-log-code"></a><a class="link" href="#suppressing-a-specific-log-code">3. Suppressing a Specific Log Code</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Levels are often too blunt an instrument for singling out one entry, because a single logger can emit many different codes.
+To act on an individual code use an <code>ArtemisLogCodeFilter</code>, listing the codes you want to suppress.
+Codes are given <strong>without</strong> the <code>AMQ</code> prefix, since every log code carries it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">appender.log_file.filter.suppressed.type = ArtemisLogCodeFilter
+appender.log_file.filter.suppressed.codes = 222061,224000</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here <code>suppressed</code> is just a name you choose for the filter; any name will do, as long as it is used consistently.</p>
+</div>
+<div class="paragraph">
+<p>By default a matching entry is discarded and a non-matching entry is left for the rest of the configuration to decide on.
+This can be changed with the optional <code>onMatch</code> and <code>onMismatch</code> attributes, which can be <code>ACCEPT</code>, <code>DENY</code>, and <code>NEUTRAL</code>.</p>
+</div>
+<div class="paragraph">
+<p>So that a missing entry is never a mystery, the filter reports what it is suppressing.
+As soon as the configuration takes effect it logs a single entry naming every code it will discard:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">AMQ160000: Log entries with the following codes are being suppressed by the logging configuration: 222061, 224000</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This is logged once.
+Nothing is reported when <code>onMatch</code> is set to something other than <code>DENY</code>, since the filter is then not suppressing anything.</p>
+</div>
+<div class="sect2">
+<h3 id="choosing-where-to-attach-the-filter"><a class="anchor" href="#choosing-where-to-attach-the-filter"></a><a class="link" href="#choosing-where-to-attach-the-filter">3.1. Choosing Where to Attach the Filter</a></h3>
+<div class="paragraph">
+<p>A filter attached to an appender, as above, affects only that appender.
+This is usually what you want, and it is the cheapest option.
+For example, to keep an entry in <code>artemis.log</code> while keeping it off the console, attach the filter to the <code>console</code> appender only.</p>
+</div>
+<div class="paragraph">
+<p>A filter can also be attached to an individual logger:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">logger.artemis_server.filter.suppressed.type = ArtemisLogCodeFilter
+logger.artemis_server.filter.suppressed.codes = 222061</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Finally, a filter declared at the top level of the file applies everywhere:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="nowrap">filter.suppressed.type = ArtemisLogCodeFilter
+filter.suppressed.codes = 222061</pre>
+</div>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Prefer an appender or logger filter over a top-level one.
+A top-level filter is evaluated by Log4J 2 <strong>before</strong> the configured level is checked, so it runs even for <code>DEBUG</code> and <code>TRACE</code> calls on hot code paths which the level would otherwise discard immediately.
+Attaching the same filter to each appender instead costs nothing on those paths.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="what-the-filter-matches"><a class="anchor" href="#what-the-filter-matches"></a><a class="link" href="#what-the-filter-matches">3.2. What the Filter Matches</a></h3>
+<div class="paragraph">
+<p>The filter only recognizes a code where the contract puts it: at the very beginning of the message, before any parameters are substituted into it.</p>
+</div>
+<div class="paragraph">
+<p>A code which reaches the log some other way is not matched.
+In particular, if an entry&#8217;s text happens to contain a code because an exception message was substituted into it, that code belongs to whatever threw the exception and not to the log entry itself, so suppressing it will not discard that entry.
+This is deliberate, and means that suppressing one code can never silently discard an unrelated entry.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="why-not-regexfilter"><a class="anchor" href="#why-not-regexfilter"></a><a class="link" href="#why-not-regexfilter">3.3. Why Not RegexFilter?</a></h3>
+<div class="paragraph">
+<p>Log4J 2 ships a general-purpose <code>RegexFilter</code> which can be used to achieve the same goal as <code>ArtemisLogCodeFilter</code>.
+However, there are a few problems with <code>RegexFilter</code> which <code>ArtemisLogCodeFilter</code> does not have:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The configuration of <code>RegexFilter</code> is not particularly intuitive, even for such a simple use-case.</p>
+</li>
+<li>
+<p>It can be triggered by a code that is not the entry&#8217;s own, such as one from a substituted exception message.</p>
+</li>
+<li>
+<p>It is slower than <code>ArtemisLogCodeFilter</code>, potentially much slower depending on the configuration.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="configuration-reload"><a class="anchor" href="#configuration-reload"></a><a class="link" href="#configuration-reload">4. Configuration Reload</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Log4J2 has its own configuration file reloading mechanism, which is itself configured via the same log4j2.properties configuration file.
@@ -144,7 +292,7 @@ monitorInterval = 5</pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="logging-in-a-client-application"><a class="anchor" href="#logging-in-a-client-application"></a><a class="link" href="#logging-in-a-client-application">3. Logging in a client application</a></h2>
+<h2 id="logging-in-a-client-application"><a class="anchor" href="#logging-in-a-client-application"></a><a class="link" href="#logging-in-a-client-application">5. Logging in a client application</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Firstly, if you want to enable logging on the client side you need to include a logging implementation in your application which supports the SLF4J facade.
@@ -155,7 +303,7 @@ Taking Log4J2 as an example logging implementation, since it used by the broker,
 <pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
    <span class="nt">&lt;groupId&gt;</span>org.apache.artemis<span class="nt">&lt;/groupId&gt;</span>
    <span class="nt">&lt;artifactId&gt;</span>artemis-jms-client<span class="nt">&lt;/artifactId&gt;</span>
-   <span class="nt">&lt;version&gt;</span>2.57.0<span class="nt">&lt;/version&gt;</span>
+   <span class="nt">&lt;version&gt;</span>2.58.0<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span>
 <span class="nt">&lt;dependency&gt;</span>
    <span class="nt">&lt;groupId&gt;</span>org.apache.logging.log4j<span class="nt">&lt;/groupId&gt;</span>
@@ -163,6 +311,22 @@ Taking Log4J2 as an example logging implementation, since it used by the broker,
    <span class="nt">&lt;version&gt;</span>2.26.1<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The <code>ArtemisLogCodeFilter</code> described in <a href="#suppressing-a-specific-log-code">Suppressing a Specific Log Code</a> can be used in a client application too, assuming it&#8217;s using Log4j2 as the logging implementation.
+It ships with the broker, so it is available there automatically, but a client has to add a specific dependency:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
+   <span class="nt">&lt;groupId&gt;</span>org.apache.artemis<span class="nt">&lt;/groupId&gt;</span>
+   <span class="nt">&lt;artifactId&gt;</span>artemis-log4j<span class="nt">&lt;/artifactId&gt;</span>
+   <span class="nt">&lt;version&gt;</span>2.58.0<span class="nt">&lt;/version&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It is then configured exactly as it is on the broker.</p>
 </div>
 <div class="paragraph">
 <p>The Log4J2 configuration can then be supplied via file called <code>log4j2.properties</code> on the classpath which will then be picked up automatically.</p>
@@ -214,7 +378,7 @@ appender.log_file.policies.cron.evaluateOnStartup = true</pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="configuring-broker-audit-logging"><a class="anchor" href="#configuring-broker-audit-logging"></a><a class="link" href="#configuring-broker-audit-logging">4. Configuring Broker Audit Logging</a></h2>
+<h2 id="configuring-broker-audit-logging"><a class="anchor" href="#configuring-broker-audit-logging"></a><a class="link" href="#configuring-broker-audit-logging">6. Configuring Broker Audit Logging</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>There are 3 audit loggers that can be enabled separately and audit  different types of broker events, these are:</p>
@@ -293,7 +457,7 @@ logger.audit_message.level = INFO</pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="more-on-log4j2-configuration"><a class="anchor" href="#more-on-log4j2-configuration"></a><a class="link" href="#more-on-log4j2-configuration">5. More on Log4J2 configuration:</a></h2>
+<h2 id="more-on-log4j2-configuration"><a class="anchor" href="#more-on-log4j2-configuration"></a><a class="link" href="#more-on-log4j2-configuration">7. More on Log4J2 configuration:</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>For more detail on configuring Log4J 2, see its <a href="https://logging.apache.org/log4j/2.x/manual/">manual</a>.</p>

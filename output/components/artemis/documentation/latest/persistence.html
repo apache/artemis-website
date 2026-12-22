@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Persistence</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#file-journal-default">1. File Journal (Default)</a>
 <ul class="sectlevel2">
@@ -516,7 +516,7 @@ The JDBC  persistence layer is targeted to those users who <em>must</em> use a d
 <p>DB2</p>
 </li>
 <li>
-<p>Apache Derby</p>
+<p>HSQLDB</p>
 </li>
 </ol>
 </div>
@@ -544,8 +544,8 @@ For example:</p>
 <div class="content">
 <pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;store&gt;</span>
    <span class="nt">&lt;database-store&gt;</span>
-      <span class="nt">&lt;jdbc-driver-class-name&gt;</span>org.apache.derby.jdbc.EmbeddedDriver<span class="nt">&lt;/jdbc-driver-class-name&gt;</span>
-      <span class="nt">&lt;jdbc-connection-url&gt;</span>jdbc:derby:data/derby/database-store;create=true<span class="nt">&lt;/jdbc-connection-url&gt;</span>
+      <span class="nt">&lt;jdbc-driver-class-name&gt;</span>org.hsqldb.jdbc.JDBCDriver<span class="nt">&lt;/jdbc-driver-class-name&gt;</span>
+      <span class="nt">&lt;jdbc-connection-url&gt;</span>jdbc:hsqldb:file:data/hsqldb/database-store<span class="nt">&lt;/jdbc-connection-url&gt;</span>
       <span class="nt">&lt;bindings-table-name&gt;</span>BINDINGS_TABLE<span class="nt">&lt;/bindings-table-name&gt;</span>
       <span class="nt">&lt;message-table-name&gt;</span>MESSAGE_TABLE<span class="nt">&lt;/message-table-name&gt;</span>
       <span class="nt">&lt;page-store-table-name&gt;</span>PAGE_TABLE<span class="nt">&lt;/page-store-table-name&gt;</span>
@@ -661,8 +661,8 @@ Pay particular attention to the page-store table name, which can be appended wit
 <div class="content">
 <pre class="rouge highlight nowrap"><code data-lang="xml"><span class="nt">&lt;store&gt;</span>
    <span class="nt">&lt;database-store&gt;</span>
-      <span class="nt">&lt;jdbc-driver-class-name&gt;</span>org.apache.derby.jdbc.EmbeddedDriver<span class="nt">&lt;/jdbc-driver-class-name&gt;</span>
-      <span class="nt">&lt;jdbc-connection-url&gt;</span>jdbc:derby:data/derby/database-store;create=true<span class="nt">&lt;/jdbc-connection-url&gt;</span>
+      <span class="nt">&lt;jdbc-driver-class-name&gt;</span>org.hsqldb.jdbc.JDBCDriver<span class="nt">&lt;/jdbc-driver-class-name&gt;</span>
+      <span class="nt">&lt;jdbc-connection-url&gt;</span>jdbc:hsqldb:file:data/hsqldb/database-store<span class="nt">&lt;/jdbc-connection-url&gt;</span>
       <span class="nt">&lt;jdbc-user&gt;</span>ENC(dasfn353cewc)<span class="nt">&lt;/jdbc-user&gt;</span>
       <span class="nt">&lt;jdbc-password&gt;</span>ENC(ucwiurfjtew345)<span class="nt">&lt;/jdbc-password&gt;</span>
       <span class="nt">&lt;bindings-table-name&gt;</span>BINDINGS_TABLE<span class="nt">&lt;/bindings-table-name&gt;</span>

@@ -34,7 +34,7 @@
 <div id="header">
 <h1>Address Settings</h1>
 <div id="toc" class="toc2">
-<div id="toctitle"><a href="index.html">User Manual for 2.57.0</a></div>
+<div id="toctitle"><a href="index.html">User Manual for 2.58.0</a></div>
 <ul class="sectlevel1">
 <li><a href="#literal-matches">1. Literal Matches</a>
 <ul class="sectlevel2">
@@ -105,6 +105,7 @@ In this way settings can be "layered" so that configuration details don&#8217;t 
       <span class="nt">&lt;default-consumers-before-dispatch&gt;</span>0<span class="nt">&lt;/default-consumers-before-dispatch&gt;</span>
       <span class="nt">&lt;default-delay-before-dispatch&gt;</span>-1<span class="nt">&lt;/default-delay-before-dispatch&gt;</span>
       <span class="nt">&lt;redistribution-delay&gt;</span>-1<span class="nt">&lt;/redistribution-delay&gt;</span>
+      <span class="nt">&lt;preserve-delivery-count-on-redistribution&gt;</span>false<span class="nt">&lt;/preserve-delivery-count-on-redistribution&gt;</span>
       <span class="nt">&lt;send-to-dla-on-no-route&gt;</span>false<span class="nt">&lt;/send-to-dla-on-no-route&gt;</span>
       <span class="nt">&lt;slow-consumer-threshold&gt;</span>-1<span class="nt">&lt;/slow-consumer-threshold&gt;</span>
       <span class="nt">&lt;slow-consumer-threshold-measurement-unit&gt;</span>MESSAGES_PER_SECOND<span class="nt">&lt;/slow-consumer-threshold-measurement-unit&gt;</span>
@@ -303,6 +304,13 @@ Default is <code>-1</code> (wait forever).</p>
 <dd>
 <p>How long to wait when the last consumer is closed on a queue before redistributing any messages.
 Default is <code>-1</code>.
+Read more about <a href="clusters.html#message-redistribution">clusters</a>.</p>
+</dd>
+<dt class="hdlist1">preserve-delivery-count-on-redistribution</dt>
+<dd>
+<p>Whether to preserve the delivery count of a message when it is redistributed to another broker of the cluster.
+Default is <code>false</code> which means the delivery count is reset, so <code>max-delivery-attempts</code> is effectively enforced per broker rather than cluster-wide.
+Both the sending and the receiving broker must enable this for the count to survive a redistribution hop.
 Read more about <a href="clusters.html#message-redistribution">clusters</a>.</p>
 </dd>
 <dt class="hdlist1">send-to-dla-on-no-route</dt>
