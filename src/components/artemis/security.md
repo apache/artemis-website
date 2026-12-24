@@ -14,13 +14,13 @@ See the main [Security Advisories](../../security-advisories) page for details f
 | [CVE-2026-126038](../../security-advisories.data/CVE-2026-126038-announcement.txt) | Moderate  | Incomplete handshake-timeout coverage allows connection exhaustion | 2.4.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-125305](../../security-advisories.data/CVE-2026-125305-announcement.txt) | Important | Denial of service via forged MQTT user-property count | 2.21.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-120751](../../security-advisories.data/CVE-2026-120751-announcement.txt) | Moderate  | Authorization cache race allows revoked permission reuse | 2.16.0 - 2.57.0 | 2.58.0 |
-| [CVE-2026-120750](../../security-advisories.data/CVE-2026-120750-announcement.txt) | Important | ReDoS in address/security-settings wildcard matching | 2.4.0.0 - 2.57.0 | 2.58.0 |
+| [CVE-2026-120750](../../security-advisories.data/CVE-2026-120750-announcement.txt) | Important | ReDoS in address/security-settings wildcard matching | 2.4.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-120748](../../security-advisories.data/CVE-2026-120748-announcement.txt) | Important | Unbounded allocation from attacker length/count fields across the wire & property decoders | 1.0.0 - 2.57.0 | 2.58.0 |
-| [CVE-2026-119815](../../security-advisories.data/CVE-2026-119815-announcement.txt) | Important | Authenticated users can bypass Artemis RBAC for MBeanServer lifecycle operations via direct | 2.4.0 - 2.57.0 | 2.58.0 |
+| [CVE-2026-119815](../../security-advisories.data/CVE-2026-119815-announcement.txt) | Important | Authenticated users can bypass Artemis RBAC for MBeanServer lifecycle operations via direct JMX | 2.4.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-119698](../../security-advisories.data/CVE-2026-119698-announcement.txt) | Important | Password field values not redacted when returning some management operation results | 1.4.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-118033](../../security-advisories.data/CVE-2026-118033-announcement.txt) | Important | Large MQTT packets can exhaust broker memory | 2.21.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-115500](../../security-advisories.data/CVE-2026-115500-announcement.txt) | Important | XPATH selector XXE allows SSRF and local file disclosure | 2.28.0 - 2.57.0 | 2.58.0 |
-| [CVE-2026-111599](../../security-advisories.data/CVE-2026-111599-announcement.txt) | High      | Priviledge escalation via cluster channel | 2.54.0 - 2.57.0 | 2.58.0 |
+| [CVE-2026-111599](../../security-advisories.data/CVE-2026-111599-announcement.txt) | High      | Privilege escalation via cluster channel | 2.54.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-110722](../../security-advisories.data/CVE-2026-110722-announcement.txt) | Moderate  | A refused MQTT CONNECT destroys the persistent subscription state of the named client ID | 2.24.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-107367](../../security-advisories.data/CVE-2026-107367-announcement.txt) | Low       | Authenticated OpenWire compressed-message broker denial of service | 1.0.0 - 2.57.0 | 2.58.0 |
 | [CVE-2026-97684](../../security-advisories.data/CVE-2026-97684-announcement.txt)   | Moderate  | Creating a "shared" queue skips the createAddress permission check | 1.0.0 - 2.57.0 | 2.58.0 |
